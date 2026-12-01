@@ -1,0 +1,484 @@
+diff --git a/submodules/Postbox/Sources/Postbox.swift b/submodules/Postbox/Sources/Postbox.swift
+index 72585b34e1..de765cd776 100644
+--- a/submodules/Postbox/Sources/Postbox.swift
++++ b/submodules/Postbox/Sources/Postbox.swift
+@@ -4050,6 +4050,9 @@ final class PostboxImpl {
+             chatPeerIds = chatPeerIds.filter(filterImpl)
+             contactPeerIds = contactPeerIds.filter(filterImpl)
+         }
++        if let peerId = self.sgSearchLocalPeerId(query: query), !chatPeerIds.contains(peerId) {
++            chatPeerIds.append(peerId)
++        }
+         
+         for peerId in chatPeerIds {
+             if let peer = self.peerTable.get(peerId) {
+diff --git a/submodules/Postbox/Sources/SGPostboxLocalPeerSearch.swift b/submodules/Postbox/Sources/SGPostboxLocalPeerSearch.swift
+new file mode 100644
+index 0000000000..d908783b89
+--- /dev/null
++++ b/submodules/Postbox/Sources/SGPostboxLocalPeerSearch.swift
+@@ -0,0 +1,34 @@
++import Foundation
++
++extension PostboxImpl {
++    func sgSearchLocalPeerId(query: String) -> PeerId? {
++        if let value = UserDefaults.standard.object(forKey: "sg_localSearchFallback") as? Bool, !value {
++            return nil
++        }
++        var query = query.trimmingCharacters(in: .whitespacesAndNewlines)
++        let minus100Prefix = "-100"
++        if query.hasPrefix(minus100Prefix) {
++            query = String(query.dropFirst(minus100Prefix.count))
++        }
++        guard let queryInt64 = Int64(query), queryInt64 > 0 else {
++            return nil
++        }
++        let possiblePeerId = PeerId(queryInt64)
++        if self.cachedPeerDataTable.get(possiblePeerId) != nil {
++            return possiblePeerId
++        }
++        if self.peerTable.get(possiblePeerId) != nil {
++            return possiblePeerId
++        }
++        var result: PeerId?
++        self.valueBox.scanInt64(self.chatListIndexTable.table, keys: { key in
++            let peerId = PeerId(key)
++            if peerId.id._internalGetInt64Value() == queryInt64 {
++                result = peerId
++                return false
++            }
++            return true
++        })
++        return result
++    }
++}
+diff --git a/submodules/TelegramCore/Package.swift b/submodules/TelegramCore/Package.swift
+index 522a92dbfa..a48cc5e2f4 100644
+--- a/submodules/TelegramCore/Package.swift
++++ b/submodules/TelegramCore/Package.swift
+@@ -29,6 +29,7 @@ let package = Package(
+         .package(name: "EncryptionProvider", path: "../EncryptionProvider"),
+         .package(name: "Emoji", path: "../Emoji"),
+         .package(name: "MediaPreuploadRegistry", path: "../MediaPreuploadRegistry"),
++        .package(name: "ManagedFile", path: "../ManagedFile"),
+     ],
+     targets: [
+         // Targets are the basic building blocks of a package. A target can define a module or a test suite.
+@@ -48,7 +49,8 @@ let package = Package(
+                            .product(name: "FlatBuffers", package: "FlatBuffers", condition: nil),
+                            .product(name: "FlatSerialization", package: "FlatSerialization", condition: nil),
+                            .product(name: "EncryptionProvider", package: "EncryptionProvider", condition: nil),
+-                           .product(name: "MediaPreuploadRegistry", package: "MediaPreuploadRegistry", condition: nil)],
++                           .product(name: "MediaPreuploadRegistry", package: "MediaPreuploadRegistry", condition: nil),
++                           .product(name: "ManagedFile", package: "ManagedFile", condition: nil)],
+             path: "Sources",
+             swiftSettings: [.unsafeFlags(["-warnings-as-errors"])]),
+         .testTarget(
+diff --git a/submodules/TelegramCore/Sources/Network/FetchV2.swift b/submodules/TelegramCore/Sources/Network/FetchV2.swift
+index c916f267d9..e818aaa407 100644
+--- a/submodules/TelegramCore/Sources/Network/FetchV2.swift
++++ b/submodules/TelegramCore/Sources/Network/FetchV2.swift
+@@ -504,13 +504,13 @@ private final class FetchImpl {
+             
+             self.fastDownloads = network.engineKind == .rust
+             if isStory {
+-                self.defaultPartSize = 512 * 1024
++                self.defaultPartSize = SGCoreSettings.downloadPartSize(512 * 1024, fileSize: self.size)
+             } else {
+-                self.defaultPartSize = 128 * 1024
++                self.defaultPartSize = SGCoreSettings.downloadPartSize(128 * 1024, fileSize: self.size)
+             }
+             self.cdnPartSize = 128 * 1024
+-            self.masterPendingParts = self.fastDownloads ? fastDownloadMasterPendingParts : 6
+-            self.cdnPendingParts = self.fastDownloads ? fastDownloadCdnPendingParts : 6
++            self.masterPendingParts = self.fastDownloads ? fastDownloadMasterPendingParts : SGCoreSettings.maxPendingParts(6)
++            self.cdnPendingParts = self.fastDownloads ? fastDownloadCdnPendingParts : SGCoreSettings.maxPendingParts(6)
+             
+             // The resource id tells concurrent downloads apart; an Api value prints only its constructor name.
+             self.loggingIdentifier = resource.id.stringRepresentation
+diff --git a/submodules/TelegramCore/Sources/Network/MultipartUpload.swift b/submodules/TelegramCore/Sources/Network/MultipartUpload.swift
+index c9ae018ca4..9c2f4b8ba8 100644
+--- a/submodules/TelegramCore/Sources/Network/MultipartUpload.swift
++++ b/submodules/TelegramCore/Sources/Network/MultipartUpload.swift
+@@ -499,7 +499,7 @@ func multipartUpload(network: Network, postbox: Postbox, source: MultipartUpload
+                 }
+             }
+             
+-            let manager = MultipartUploadManager(headerSize: headerSize, data: dataSignal, encryptionKey: encryptionKey, hintFileSize: hintFileSize, hintFileIsLarge: hintFileIsLarge, forceNoBigParts: forceNoBigParts, useLargerParts: useLargerParts, increaseParallelParts: increaseParallelParts, uploadPart: { part in
++            let manager = MultipartUploadManager(headerSize: headerSize, data: dataSignal, encryptionKey: encryptionKey, hintFileSize: hintFileSize, hintFileIsLarge: hintFileIsLarge, forceNoBigParts: forceNoBigParts, useLargerParts: useLargerParts || SGCoreSettings.uploadSpeedBoost, increaseParallelParts: increaseParallelParts || SGCoreSettings.uploadSpeedBoost, uploadPart: { part in
+                 switch uploadInterface {
+                 case let .download(download):
+                     return download.uploadPart(fileId: part.fileId, index: part.index, data: part.data, asBigPart: part.bigPart, bigTotalParts: part.bigTotalParts, useCompression: useCompression, onFloodWaitError: onFloodWaitError)
+diff --git a/submodules/TelegramCore/Sources/State/SynchronizeAppLogEventsOperation.swift b/submodules/TelegramCore/Sources/State/SynchronizeAppLogEventsOperation.swift
+index 10359d7a9c..4a07abb1fa 100644
+--- a/submodules/TelegramCore/Sources/State/SynchronizeAppLogEventsOperation.swift
++++ b/submodules/TelegramCore/Sources/State/SynchronizeAppLogEventsOperation.swift
+@@ -56,6 +56,7 @@ func makeAppLogEventContext(postbox: Postbox) -> AppLogEventContext {
+ }
+ 
+ func _internal_addAppLogEvent(postbox: Postbox, time: Double = Date().timeIntervalSince1970, type: String, peerId: PeerId? = nil, data: JSON = .dictionary([:]), context: AppLogEventContext? = nil) {
++    guard SGCoreSettings.telemetryEnabled else { return }
+     let collectionId = context?.identifier
+     guard AppLogEventCollection.allows(owner: postbox, identifier: collectionId) else { return }
+     let operation = SynchronizeAppLogEventsOperation(content: .add(time: time, type: type, peerId: PeerId(0), data: data), collectionId: collectionId)
+@@ -73,13 +74,14 @@ func _internal_addAppLogEvent(postbox: Postbox, time: Double = Date().timeInterv
+ }
+ 
+ func _internal_addAppLogEvent(transaction: Transaction, time: Double, type: String, data: JSON) {
+-    guard AppLogEventCollection.allowsLegacyEvents else { return }
++    guard SGCoreSettings.telemetryEnabled, AppLogEventCollection.allowsLegacyEvents else { return }
+     let tag: PeerOperationLogTag = OperationLogTags.SynchronizeAppLogEvents
+     let peerId = PeerId(0)
+     transaction.operationLogAddEntry(peerId: peerId, tag: tag, tagLocalIndex: .automatic, tagMergedIndex: .automatic, contents: SynchronizeAppLogEventsOperation(content: .add(time: time, type: type, peerId: peerId, data: data)))
+ }
+ 
+ public func invokeAppLogEventsSynchronization(postbox: Postbox) {
++    guard SGCoreSettings.telemetryEnabled else { return }
+     let collectionId = AppLogEventCollection.currentIdentifier(owner: postbox)
+     guard AppLogEventCollection.allows(owner: postbox, identifier: collectionId) else { return }
+     let tag = OperationLogTags.SynchronizeAppLogEvents
+diff --git a/submodules/TelegramCore/Sources/Swiftgram/SGCoreSettings.swift b/submodules/TelegramCore/Sources/Swiftgram/SGCoreSettings.swift
+new file mode 100644
+index 0000000000..298232a418
+--- /dev/null
++++ b/submodules/TelegramCore/Sources/Swiftgram/SGCoreSettings.swift
+@@ -0,0 +1,66 @@
++import Foundation
++
++public enum SGCoreSettings {
++    private static var defaults: UserDefaults {
++        return UserDefaults.standard
++    }
++
++    public static var uploadSpeedBoost: Bool {
++        return defaults.bool(forKey: "sg_uploadSpeedBoost")
++    }
++
++    public static var downloadSpeedBoost: String {
++        return defaults.string(forKey: "sg_downloadSpeedBoost") ?? "none"
++    }
++
++    public static var telemetryEnabled: Bool {
++        return defaults.bool(forKey: "sg_telemetryEnabled")
++    }
++
++    public static var allChatsHidden: Bool {
++        return defaults.bool(forKey: "sg_allChatsHidden")
++    }
++
++    public static var nameColorsDisabled: Bool {
++        if defaults.object(forKey: "sg_accountColorsSaturation") == nil {
++            return false
++        }
++        return defaults.integer(forKey: "sg_accountColorsSaturation") == 0
++    }
++
++    public static var localSearchFallback: Bool {
++        if defaults.object(forKey: "sg_localSearchFallback") == nil {
++            return true
++        }
++        return defaults.bool(forKey: "sg_localSearchFallback")
++    }
++
++    static func downloadPartSize(_ defaultValue: Int64, fileSize: Int64?) -> Int64 {
++        let smallFileSizeThreshold: Int64 = 1 * 1024 * 1024
++        switch downloadSpeedBoost {
++        case "medium":
++            if let fileSize, fileSize <= smallFileSizeThreshold {
++                return defaultValue
++            }
++            return 512 * 1024
++        case "maximum":
++            if let fileSize, fileSize <= smallFileSizeThreshold {
++                return defaultValue
++            }
++            return 1024 * 1024
++        default:
++            return defaultValue
++        }
++    }
++
++    static func maxPendingParts(_ defaultValue: Int) -> Int {
++        switch downloadSpeedBoost {
++        case "medium":
++            return 8
++        case "maximum":
++            return 12
++        default:
++            return defaultValue
++        }
++    }
++}
+diff --git a/submodules/TelegramCore/Sources/Swiftgram/SGCoreTranslate.swift b/submodules/TelegramCore/Sources/Swiftgram/SGCoreTranslate.swift
+new file mode 100644
+index 0000000000..dd74be8a97
+--- /dev/null
++++ b/submodules/TelegramCore/Sources/Swiftgram/SGCoreTranslate.swift
+@@ -0,0 +1,131 @@
++import Foundation
++import Postbox
++import SwiftSignalKit
++
++extension SGCoreSettings {
++    public static var useGoogleTranslate: Bool {
++        return (UserDefaults.standard.string(forKey: "sg_translationBackend") ?? "gtranslate") == "gtranslate"
++    }
++}
++
++private let sgTranslateSession: URLSession = URLSession(configuration: .ephemeral)
++
++private func sgGoogleLanguageCode(_ userLang: String) -> String {
++    var lang = userLang
++    if lang.hasSuffix("-raw") {
++        lang = String(lang.dropLast(4))
++    }
++    lang = lang.lowercased()
++    switch lang {
++    case "zh-hans", "zh":
++        return "zh-CN"
++    case "zh-hant":
++        return "zh-TW"
++    case "he":
++        return "iw"
++    default:
++        break
++    }
++    return lang.components(separatedBy: "-")[0].components(separatedBy: "_")[0]
++}
++
++private func sgGoogleTranslateLine(_ text: String, toLang: String) -> Signal<String, TranslationError> {
++    return Signal { subscriber in
++        var queryCharSet: CharacterSet = .urlQueryAllowed
++        queryCharSet.remove(charactersIn: "+&=?")
++        var components = "https://translate.goo"
++        components += "gleapis.com/transl"
++        components += "ate_a/sing"
++        components += "le?client=gtx&sl=auto&tl=\(sgGoogleLanguageCode(toLang))&dt=t&ie=UTF-8&oe=UTF-8&q="
++        components += text.addingPercentEncoding(withAllowedCharacters: queryCharSet) ?? ""
++        guard let url = URL(string: components) else {
++            subscriber.putError(.generic)
++            return EmptyDisposable
++        }
++        var request = URLRequest(url: url)
++        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15", forHTTPHeaderField: "User-Agent")
++        let task = sgTranslateSession.dataTask(with: request, completionHandler: { data, response, _ in
++            guard let response = response as? HTTPURLResponse, response.statusCode == 200, let data else {
++                subscriber.putError(.generic)
++                return
++            }
++            guard let json = try? JSONSerialization.jsonObject(with: data) as? [Any], let segments = json.first as? [Any] else {
++                subscriber.putError(.generic)
++                return
++            }
++            let result = segments.compactMap { ($0 as? [Any])?.first as? String }.joined()
++            if result.isEmpty {
++                subscriber.putError(.generic)
++            } else {
++                subscriber.putNext(result)
++                subscriber.putCompletion()
++            }
++        })
++        task.resume()
++        return ActionDisposable {
++            task.cancel()
++        }
++    }
++}
++
++func sgGoogleTranslate(text: String, toLang: String) -> Signal<(String, [MessageTextEntity])?, TranslationError> {
++    let lines = text.components(separatedBy: "\n")
++    let signals: [Signal<String, TranslationError>] = lines.map { rawLine in
++        let leadingWhitespace = rawLine.prefix { $0.isWhitespace }
++        let core = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
++        if core.isEmpty {
++            return .single(rawLine)
++        }
++        return sgGoogleTranslateLine(core, toLang: toLang)
++        |> map { String(leadingWhitespace) + $0 }
++    }
++    return combineLatest(signals)
++    |> map { results -> (String, [MessageTextEntity])? in
++        let joined = results.joined(separator: "\n")
++        return (joined.isEmpty ? text : joined, [])
++    }
++}
++
++func sgGoogleTranslate(texts: [(String, [MessageTextEntity])], toLang: String) -> Signal<[(String, [MessageTextEntity])], TranslationError> {
++    return combineLatest(texts.map { text, _ in
++        return sgGoogleTranslate(text: text, toLang: toLang)
++        |> map { $0 ?? ("", []) }
++    })
++}
++
++func sgGoogleTranslateMessages(account: Account, messageIds: [EngineMessage.Id], toLang: String) -> Signal<Never, TranslationError> {
++    return account.postbox.transaction { transaction -> [(MessageId, String)] in
++        return messageIds.compactMap { id -> (MessageId, String)? in
++            guard let message = transaction.getMessage(id), !message.text.isEmpty else {
++                return nil
++            }
++            return (id, message.text)
++        }
++    }
++    |> castError(TranslationError.self)
++    |> mapToSignal { items -> Signal<Never, TranslationError> in
++        if items.isEmpty {
++            return .complete()
++        }
++        let signals = items.map { messageId, text -> Signal<Void, TranslationError> in
++            return sgGoogleTranslate(text: text, toLang: toLang)
++            |> mapToSignal { translated -> Signal<Void, TranslationError> in
++                guard let translated, !translated.0.isEmpty else {
++                    return .complete()
++                }
++                return account.postbox.transaction { transaction -> Void in
++                    transaction.updateMessage(messageId, update: { currentMessage in
++                        let updatedAttribute = TranslationMessageAttribute(text: translated.0, entities: translated.1, toLang: toLang)
++                        let storeForwardInfo = currentMessage.forwardInfo.flatMap(StoreMessageForwardInfo.init)
++                        var attributes = currentMessage.attributes.filter { !($0 is TranslationMessageAttribute) }
++                        attributes.append(updatedAttribute)
++                        return .update(StoreMessage(id: currentMessage.id, customStableId: nil, globallyUniqueId: currentMessage.globallyUniqueId, groupingKey: currentMessage.groupingKey, threadId: currentMessage.threadId, timestamp: currentMessage.timestamp, flags: StoreMessageFlags(currentMessage.flags), tags: currentMessage.tags, globalTags: currentMessage.globalTags, localTags: currentMessage.localTags, forwardInfo: storeForwardInfo, authorId: currentMessage.author?.id, text: currentMessage.text, attributes: attributes, media: currentMessage.media))
++                    })
++                }
++                |> castError(TranslationError.self)
++            }
++        }
++        return combineLatest(signals)
++        |> ignoreValues
++    }
++}
+diff --git a/submodules/TelegramCore/Sources/TelegramEngine/Messages/SearchMessages.swift b/submodules/TelegramCore/Sources/TelegramEngine/Messages/SearchMessages.swift
+index d16a100108..57039598b7 100644
+--- a/submodules/TelegramCore/Sources/TelegramEngine/Messages/SearchMessages.swift
++++ b/submodules/TelegramCore/Sources/TelegramEngine/Messages/SearchMessages.swift
+@@ -305,7 +305,7 @@ func _internal_getSearchMessageCount(account: Account, location: SearchMessagesL
+     }
+ }
+ 
+-func _internal_searchMessages(account: Account, location: SearchMessagesLocation, query: String, state: SearchMessagesState?, centerId: MessageId?, limit: Int32 = 100) -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> {
++func _internal_searchMessages(account: Account, location: SearchMessagesLocation, query: String, state: SearchMessagesState?, centerId: MessageId?, limit: Int32 = 100, forceLocal: Bool = false) -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> {
+     if case let .peer(peerId, fromId, tags, reactions, threadId, minDate, maxDate) = location, fromId == nil, tags == nil, peerId == account.peerId, let reactions, let reaction = reactions.first, (minDate == nil || minDate == 0), (maxDate == nil || maxDate == 0) {
+         return account.postbox.transaction { transaction -> (SearchMessagesResult, SearchMessagesState) in
+             let messages = transaction.getMessagesWithCustomTag(peerId: peerId, namespace: Namespaces.Message.Cloud, threadId: threadId, customTag: ReactionsMessageAttribute.messageTag(reaction: reaction), from: MessageIndex.upperBound(peerId: peerId, namespace: Namespaces.Message.Cloud), includeFrom: false, to: MessageIndex.lowerBound(peerId: peerId, namespace: Namespaces.Message.Cloud), limit: 500)
+@@ -336,14 +336,30 @@ func _internal_searchMessages(account: Account, location: SearchMessagesLocation
+     let remoteSearchResult: Signal<(Api.messages.Messages?, Api.messages.Messages?), NoError>
+     switch location {
+         case let .peer(peerId, fromId, tags, reactions, threadId, minDate, maxDate):
+-            if peerId.namespace == Namespaces.Peer.SecretChat {
++            if peerId.namespace == Namespaces.Peer.SecretChat || forceLocal {
+                 return account.postbox.transaction { transaction -> (SearchMessagesResult, SearchMessagesState) in
+                     var readStates: [PeerId: CombinedPeerReadState] = [:]
+                     var threadInfo: [MessageId: MessageHistoryThreadData] = [:]
+                     if let readState = transaction.getCombinedPeerReadState(peerId) {
+                         readStates[peerId] = readState
+                     }
+-                    let result = transaction.searchMessages(peerId: peerId, query: query, tags: tags)
++                    var result: [Message] = []
++                    if forceLocal {
++                        var found: [Message] = []
++                        transaction.withAllMessages(peerId: peerId, { message in
++                            if let tags = tags, !message.tags.contains(tags) {
++                                return true
++                            }
++                            if message.text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil {
++                                found.append(message)
++                            }
++                            return true
++                        })
++                        found.sort(by: { $0.index > $1.index })
++                        result = Array(found.prefix(Int(limit)))
++                    } else {
++                        result = transaction.searchMessages(peerId: peerId, query: query, tags: tags)
++                    }
+                     
+                     for message in result {
+                         for attribute in message.attributes {
+diff --git a/submodules/TelegramCore/Sources/TelegramEngine/Messages/TelegramEngineMessages.swift b/submodules/TelegramCore/Sources/TelegramEngine/Messages/TelegramEngineMessages.swift
+index 52723ff4ea..1a470055f6 100644
+--- a/submodules/TelegramCore/Sources/TelegramEngine/Messages/TelegramEngineMessages.swift
++++ b/submodules/TelegramCore/Sources/TelegramEngine/Messages/TelegramEngineMessages.swift
+@@ -208,7 +208,17 @@ public extension TelegramEngine {
+         }
+ 
+         public func searchMessages(location: SearchMessagesLocation, query: String, state: SearchMessagesState?, centerId: MessageId? = nil, limit: Int32 = 100) -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> {
+-            return _internal_searchMessages(account: self.account, location: location, query: query, state: state, centerId: centerId, limit: limit)
++            let account = self.account
++            return _internal_searchMessages(account: account, location: location, query: query, state: state, centerId: centerId, limit: limit)
++            |> mapToSignal { result -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> in
++                if result.0.totalCount > 0 || query.isEmpty || !SGCoreSettings.localSearchFallback {
++                    return .single(result)
++                }
++                guard case .peer = location else {
++                    return .single(result)
++                }
++                return _internal_searchMessages(account: account, location: location, query: query, state: state, centerId: centerId, limit: limit, forceLocal: true)
++            }
+         }
+         
+         public func getSearchMessageCount(location: SearchMessagesLocation, query: String) -> Signal<Int?, NoError> {
+@@ -801,6 +811,9 @@ public extension TelegramEngine {
+         }
+         
+         public func translate(text: String, toLang: String, entities: [MessageTextEntity] = [], tone: TranslationTone = .neutral, messageId: EngineMessage.Id? = nil) -> Signal<(String, [MessageTextEntity])?, TranslationError> {
++            if SGCoreSettings.useGoogleTranslate {
++                return sgGoogleTranslate(text: text, toLang: toLang)
++            }
+             if let messageId = messageId {
+                 return self.account.postbox.transaction { transaction -> Api.InputPeer? in
+                     return transaction.getPeer(messageId.peerId).flatMap(apiInputPeer)
+@@ -847,6 +860,9 @@ public extension TelegramEngine {
+         }
+ 
+         public func translate(texts: [(String, [MessageTextEntity])], toLang: String, tone: TranslationTone = .neutral) -> Signal<[(String, [MessageTextEntity])], TranslationError> {
++            if SGCoreSettings.useGoogleTranslate {
++                return sgGoogleTranslate(texts: texts, toLang: toLang)
++            }
+             return _internal_translateTexts(network: self.account.network, texts: texts, toLang: toLang, tone: tone)
+         }
+ 
+@@ -868,6 +884,9 @@ public extension TelegramEngine {
+         }
+         
+         public func translateMessages(messageIds: [EngineMessage.Id], fromLang: String?, toLang: String, enableLocalIfPossible: Bool, tone: TranslationTone = .neutral) -> Signal<Never, TranslationError> {
++            if SGCoreSettings.useGoogleTranslate {
++                return sgGoogleTranslateMessages(account: self.account, messageIds: messageIds, toLang: toLang)
++            }
+             return _internal_translateMessages(account: self.account, messageIds: messageIds, fromLang: fromLang, toLang: toLang, enableLocalIfPossible: enableLocalIfPossible, tone: tone)
+         }
+         
+diff --git a/submodules/TelegramCore/Sources/TelegramEngine/Peers/ChatListFiltering.swift b/submodules/TelegramCore/Sources/TelegramEngine/Peers/ChatListFiltering.swift
+index f8aacb5a3c..93ed98ccd9 100644
+--- a/submodules/TelegramCore/Sources/TelegramEngine/Peers/ChatListFiltering.swift
++++ b/submodules/TelegramCore/Sources/TelegramEngine/Peers/ChatListFiltering.swift
+@@ -1202,13 +1202,17 @@ func _internal_updatedChatListFilters(postbox: Postbox, hiddenIds: Signal<Set<In
+     )
+     |> map { preferences, hiddenIds -> [ChatListFilter] in
+         let filtersState = preferences.values[PreferencesKeys.chatListFilters]?.get(ChatListFiltersState.self) ?? ChatListFiltersState.default
+-        return filtersState.filters.filter { filter in
++        var filters = filtersState.filters.filter { filter in
+             if hiddenIds.contains(filter.id) {
+                 return false
+             } else {
+                 return true
+             }
+         }
++        if filters.count > 1 && SGCoreSettings.allChatsHidden {
++            filters.removeAll { $0 == .allChats }
++        }
++        return filters
+     }
+     |> distinctUntilChanged
+ }
+diff --git a/submodules/TelegramCore/Sources/Utils/PeerUtils.swift b/submodules/TelegramCore/Sources/Utils/PeerUtils.swift
+index ef64c4b825..2cb0a4b145 100644
+--- a/submodules/TelegramCore/Sources/Utils/PeerUtils.swift
++++ b/submodules/TelegramCore/Sources/Utils/PeerUtils.swift
+@@ -336,6 +336,9 @@ public extension Peer {
+     }
+     
+     var nameColor: PeerColor? {
++        if SGCoreSettings.nameColorsDisabled {
++            return nil
++        }
+         switch self {
+         case let user as TelegramUser:
+             if let nameColor = user.nameColor {
