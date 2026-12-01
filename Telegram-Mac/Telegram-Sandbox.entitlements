@@ -12,8 +12,8 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>J33Z27T8GK.com.aleops.SwiftgramMac</string>
-		<string>J33Z27T8GK.com.aleops.SwiftgramMac.TelegramShare</string>
+		<string>J33Z27T8GK.com.aleops.Helppogram</string>
+		<string>J33Z27T8GK.com.aleops.Helppogram.TelegramShare</string>
 	</array>
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
@@ -31,8 +31,8 @@
 	<true/>
 	<key>keychain-access-groups</key>
 	<array>
-		<string>J33Z27T8GK.com.aleops.SwiftgramMac</string>
-		<string>J33Z27T8GK.com.aleops.SwiftgramMacShare</string>
+		<string>J33Z27T8GK.com.aleops.Helppogram</string>
+		<string>J33Z27T8GK.com.aleops.HelppogramShare</string>
 	</array>
 </dict>
 </plist>

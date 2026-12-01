@@ -6,6 +6,12 @@ public final class Dock {
     private static var appliedPath: String?
     private static var hasAppliedIcon = false
 
+    public static func setThemeAppIcon(dark: Bool) {
+        assert(Thread.isMainThread)
+        setCustomAppIcon(path: nil)
+        NSApplication.shared.applicationIconImage = NSImage(named: dark ? "DockIconNight" : "DockIconDawn")
+    }
+
     public static func setCustomAppIcon(path: String?) {
         assert(Thread.isMainThread)
 

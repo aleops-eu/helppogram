@@ -2,7 +2,7 @@ import Foundation
 import Localization
 
 private let sgStringsEn: [String: String] = [
-    "Settings.Title": "Swiftgram",
+    "Settings.Title": "Helppogram",
     "Settings.Section.Profiles": "PROFILES",
     "Settings.Section.Stories": "STORIES",
     "Settings.Section.Chat": "CHATS",

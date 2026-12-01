@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DERIVED="${DERIVED:-$HOME/Downloads/telegram-macos-dd}"
-OUT="${OUT:-$HOME/Downloads/Swiftgram.app}"
+OUT="${OUT:-$HOME/Downloads/Helppogram.app}"
 IDENTITY="${IDENTITY:-Developer ID Application: ALeOps (J33Z27T8GK)}"
 SRC="$DERIVED/Build/Products/Release/Telegram.app"
 
@@ -32,9 +32,9 @@ rm -rf "$OUT"
 ditto "$SRC" "$OUT"
 rm -rf "$OUT/Contents/PlugIns" "$OUT/Contents/Frameworks/Sparkle.framework" "$OUT/Contents/Resources/WalletUI_WalletUI.bundle"
 
-/usr/libexec/PlistBuddy -c "Set :CFBundleName Swiftgram" "$OUT/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Swiftgram" "$OUT/Contents/Info.plist" 2>/dev/null || \
-    /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Swiftgram" "$OUT/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleName Helppogram" "$OUT/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Helppogram" "$OUT/Contents/Info.plist" 2>/dev/null || \
+    /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Helppogram" "$OUT/Contents/Info.plist"
 
 while IFS= read -r -d '' bin; do
     if [ -z "${NOSTRIP:-}" ] && file "$bin" | grep -q "Mach-O"; then
@@ -57,4 +57,24 @@ done
 
 codesign --force --timestamp --options runtime --entitlements "$WORK/app.plist" --sign "$IDENTITY" "$OUT"
 codesign --verify --deep --strict "$OUT"
+
+if [ -n "${NOTARY_PROFILE:-}" ]; then
+    ZIP="$WORK/$(basename "$OUT" .app).zip"
+    ditto -c -k --keepParent "$OUT" "$ZIP"
+    xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$OUT"
+    spctl -a -vv "$OUT"
+    NAME="$(basename "$OUT" .app)"
+    DMG="$(dirname "$OUT")/$NAME.dmg"
+    STAGE="$WORK/dmg"
+    mkdir -p "$STAGE"
+    ditto "$OUT" "$STAGE/$NAME.app"
+    ln -s /Applications "$STAGE/Applications"
+    rm -f "$DMG"
+    hdiutil create -volname "$NAME" -srcfolder "$STAGE" -fs HFS+ -format ULFO -ov "$DMG"
+    codesign --force --timestamp --sign "$IDENTITY" "$DMG"
+    xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$DMG"
+    spctl -a -vv -t open --context context:primary-signature "$DMG"
+fi
 du -sh "$OUT"

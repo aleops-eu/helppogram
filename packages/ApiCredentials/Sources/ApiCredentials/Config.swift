@@ -9,7 +9,7 @@ public final class ApiEnvironment {
     }
     
     public static var bundleId: String {
-        return "com.aleops.SwiftgramMac"
+        return "com.aleops.Helppogram"
     }
     public static var teamId: String {
         return "J33Z27T8GK"
