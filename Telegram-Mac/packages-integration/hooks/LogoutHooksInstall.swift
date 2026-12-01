@@ -11,7 +11,7 @@ func installLogoutUIHooks() {
         ChatController(context: context as! AccountContext, chatLocation: .peer(peerId)) },
         openFaq: { context in
         openFaq(context: context as! AccountContext) },
-        logoutConfirmationText: { context in
-        walletLogoutConfirmationText(context: context as! AccountContext) }
+        logoutConfirmationText: { _ in
+        .single(strings().accountConfirmLogoutText) }
     ))
 }

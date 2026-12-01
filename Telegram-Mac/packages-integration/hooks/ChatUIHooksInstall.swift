@@ -219,14 +219,6 @@ func installChatUIHooks() {
 
 private func makeChatNavigationHooks() -> ChatNavigationHooks {
     var hooks = ChatNavigationHooks()
-    hooks.widgetWalletAvailable = { context in
-        guard #available(macOS 10.15, *), let context = context as? AccountContext else { return false }
-        return widgetWalletAvailable(context)
-    }
-    hooks.openWidgetWallet = { context, message, call, complete in
-        guard #available(macOS 10.15, *), let context = context as? AccountContext else { complete(.failure(.notAllowed)); return }
-        openWidgetWallet(context: context, message: message, call: call, complete: complete)
-    }
     hooks.showAddTonBalance = { context, amount, window in
         showModal(with: AddTonBalanceController(context: context, tonAmount: amount), for: window)
     }

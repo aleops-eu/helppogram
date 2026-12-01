@@ -3,7 +3,6 @@ import TGUIKit
 import Postbox
 import TelegramCore
 import SwiftSignalKit
-import WalletContext
 import AudioPlayerUI
 import AudioPlayerCore
 import PeerInfoUI
@@ -14,38 +13,15 @@ extension PremiumConfiguration: PeerInfoPremiumConfiguration {
 }
 
 private func makePeerInfoWalletHooks() -> Any? {
-    if #available(macOS 10.15, *) {
-        var hooks = PeerInfoWalletHooks(hasWallet: { context in
-            return (context as! AccountContext).walletContext != nil
-        }, sendMoney: { context, peer in
-            let context = context as! AccountContext
-            guard let walletContext = context.walletContext else {
-                return
-            }
-            showWalletSendMoney(context: context, walletContext: walletContext, peer: peer)
-        }, preloadPeerCard: { context, card in
-            preloadWalletPeerCard(context: context as! AccountContext, card: card)
-        }, showPeerBalance: { context, peer, morphSource in
-            let context = context as! AccountContext
-            guard let walletContext = context.walletContext else {
-                return
-            }
-            showWalletPeerBalance(context: context, walletContext: walletContext, peer: peer, morphSource: morphSource)
-        })
-        hooks.sendMoneyWithContext = { context, peer, analyticsContext in
-            let context = context as! AccountContext
-            guard let walletContext = context.walletContext else { return }
-            showWalletSendMoney(context: context, walletContext: walletContext, peer: peer, analyticsContext: analyticsContext)
-        }
-        hooks.showPeerBalanceWithContext = { context, peer, morphSource, analyticsContext in
-            let context = context as! AccountContext
-            guard let walletContext = context.walletContext else { return }
-            showWalletPeerBalance(context: context, walletContext: walletContext, peer: peer, morphSource: morphSource, analyticsContext: analyticsContext)
-        }
-        return hooks
-    } else {
+    guard #available(macOS 10.15, *) else {
         return nil
     }
+    return PeerInfoWalletHooks(hasWallet: { _ in
+        return false
+    }, sendMoney: { _, _ in
+    }, preloadPeerCard: { _, _ in
+    }, showPeerBalance: { _, _, _ in
+    })
 }
 
 private func makePeerInfoNavigationHooks() -> PeerInfoNavigationHooks {

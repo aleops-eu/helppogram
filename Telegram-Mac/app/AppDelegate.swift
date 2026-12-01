@@ -33,7 +33,6 @@ import KeyboardKey
 import PasscodeCore
 import EntertainmentUI
 #if DEBUG
-import NetworkLab
 #endif
 import CallsUI
 import GalleryUI
@@ -41,7 +40,6 @@ import ChatUI
 import PeerInfoUI
 import StoriesUI
 import ChatListUI
-import WalletContext
 import CrashRecoveryUI
 import StarsUI
 #if DEBUG
@@ -249,7 +247,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
     fileprivate var contextValue: AuthorizedApplicationContext? {
         didSet {
             updateActiveContexts()
-            Analytics.shared.setEngine(contextValue?.context.engine)
+            Analytics.shared.setEngine(nil)
             if contextValue == nil {
                 Analytics.shared.screens.reset()
             } else if !analyticsLaunchReported {
@@ -399,7 +397,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
         
         self.containerUrl = containerUrl.path
 
-        try! PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: ApiEnvironment.group, processRole: .mainApp, biometricKeychainService: walletBiometricKeychainService, keychainScope: ApiEnvironment.prefix == "debug" ? "debug" : nil), privateAccessGroup: { ApiEnvironment.group })
+        try! PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: ApiEnvironment.group, processRole: .mainApp, biometricKeychainService: "org.telegram.ton-wallet.vault.v1.biometric", keychainScope: ApiEnvironment.prefix == "debug" ? "debug" : nil), privateAccessGroup: { ApiEnvironment.group })
         
         TempBox.initializeShared(basePath: self.containerUrl, processType: "app", launchSpecificId: arc4random64())
         
@@ -1162,7 +1160,6 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                                     })
                                 })
                             ])
-                            NetworkLab.startIfRequested(context: context.context, outputDirectory: URL(fileURLWithPath: self.containerUrl).appendingPathComponent("perf-lab"))
                             StoryMorphLab.startIfRequested(context: context.context, outputDirectory: URL(fileURLWithPath: self.containerUrl).appendingPathComponent("perf-lab"))
                             ChatListStoriesLab.startIfRequested(context: context.context, outputDirectory: URL(fileURLWithPath: self.containerUrl).appendingPathComponent("perf-lab"))
                             #endif

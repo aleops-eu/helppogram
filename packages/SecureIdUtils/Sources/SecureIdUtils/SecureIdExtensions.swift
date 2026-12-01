@@ -5,7 +5,6 @@ import TelegramCore
 import Postbox
 import SwiftSignalKit
 import Localization
-import TGPassportMRZ
 
 public extension SentSecureValueType {
     var rawValue: String {
@@ -55,17 +54,6 @@ extension UpdateTwoStepVerificationPasswordResult : @retroactive Equatable {
             } else {
                 return false
             }
-        }
-    }
-}
-
-public extension SecureIdGender {
-    static func gender(from mrz: TGPassportMRZ) -> SecureIdGender {
-        switch mrz.gender.lowercased() {
-        case "f":
-            return .female
-        default:
-            return .male
         }
     }
 }
@@ -725,19 +713,6 @@ public extension SecureIdRequestedFormFieldValue  {
             return .address
         }
         return self
-    }
-    
-    func isEqualToMRZ(_ mrz: TGPassportMRZ) -> Bool {
-        switch mrz.documentType.lowercased() {
-        case "p":
-            if case .passport = self {
-                return true
-            } else {
-                return false
-            }
-        default:
-            return false
-        }
     }
     
 }

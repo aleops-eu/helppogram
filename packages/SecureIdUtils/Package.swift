@@ -14,7 +14,6 @@ let package = Package(
         .package(name: "Postbox", path: "../../submodules/telegram-ios/submodules/Postbox"),
         .package(name: "Localization", path: "../Localization"),
         .package(name: "TelegramTheme", path: "../TelegramTheme"),
-        .package(name: "TGPassportMRZ", path: "../TGPassportMRZ"),
     ],
     targets: [
         .target(
@@ -25,7 +24,6 @@ let package = Package(
                 .product(name: "Postbox", package: "Postbox", condition: nil),
                 .product(name: "Localization", package: "Localization", condition: nil),
                 .product(name: "TelegramTheme", package: "TelegramTheme", condition: nil),
-                .product(name: "TGPassportMRZ", package: "TGPassportMRZ", condition: nil),
             ],
             path: "Sources/SecureIdUtils"),
     ]

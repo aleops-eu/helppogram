@@ -11,7 +11,6 @@ import TGUIKit
 import TelegramCore
 import TelegramLinks
 import ThemeSettings
-import WalletContext
 
 extension ChatInteraction: @retroactive AppearanceChatPreviewContext {
 
@@ -122,27 +121,16 @@ private func mapSettingsSearchInAppLink(_ link: inAppLink) -> SettingsSearchInAp
     }
 }
 private func makeSettingsWalletHooks() -> Any? {
-    if #available(macOS 10.15, *) {
-        return SettingsWalletHooks(hasWallet: { context in
-            return (context as! AccountContext).walletContext != nil
-        }, showWallet: { context, window, morphSource in
-            showWallet(context: context as! AccountContext, for: window, morphSource: morphSource)
-        }, balance: { context in
-            guard let walletContext = (context as! AccountContext).walletContext else {
-                return .single(nil)
-            }
-            return walletContext.state
-            |> map { state -> Int64? in
-                guard case .wallet = state.phase else {
-                    return nil
-                }
-                return state.balance.currentValue
-            }
-            |> distinctUntilChanged
-        })
-    } else {
+    guard #available(macOS 10.15, *) else {
         return nil
     }
+    return SettingsWalletHooks(hasWallet: { _ in
+        return false
+    }, showWallet: { context, window, _ in
+        showModalText(for: window, text: strings().accountViewControllerWalletUnavailable)
+    }, balance: { _ in
+        return .single(nil)
+    })
 }
 
 final class QrStudioShareObject: ShareObject {
@@ -470,9 +458,6 @@ private func makeSettingsNavigationHooks() -> SettingsNavigationHooks {
     hooks.makeNetworkUsageController = { context in
         return networkUsageStatsController(context: context)
     }
-    hooks.makePassportController = { context, peer in
-        return PassportController(context, peer, request: nil, nil)
-    }
     hooks.makePhoneNumberIntroController = { context in
         return PhoneNumberIntroController(context)
     }
@@ -616,12 +601,6 @@ extension InstalledStickerPacksController: @retroactive SettingsSectionControlle
 extension RecentSessionsController: @retroactive SettingsSectionController {
     public var settingsSection: SettingsSection {
         return .sessions
-    }
-}
-
-extension PassportController: @retroactive SettingsSectionController {
-    public var settingsSection: SettingsSection {
-        return .passport
     }
 }
 

@@ -6,9 +6,26 @@ Branch `swiftgram-13.2` (based on `ec221d85`, macOS 13.2) in this repo and branc
 
 - macOS 13.2 pins `submodules/telegram-ios` to `24638bc69b`, which is public (`TelegramMessenger/Telegram-iOS`). Later macOS commits pin a private GitLab core and do not build against the public one; a port onto 13.3 is kept in `git stash`.
 - Bundle id `com.aleops.SwiftgramMac`, team `J33Z27T8GK`; the Sparkle feed points nowhere so Telegram's updates are never installed.
-- Build: `sh scripts/sg_credentials.sh`, `bash scripts/configure_frameworks.sh` (needs Rust, Homebrew tools, Metal Toolchain), then `xcodebuild -workspace Telegram-Mac.xcworkspace -scheme Telegram -configuration Release CODE_SIGNING_ALLOWED=NO build`, then sign with Developer ID using entitlements without `com.apple.developer.*` and `keychain-access-groups`.
+- Build: `sh scripts/sg_credentials.sh`, `bash scripts/configure_frameworks.sh` (needs Rust, Homebrew tools, Metal Toolchain), then `xcodebuild -workspace Telegram-Mac.xcworkspace -scheme Telegram -configuration Release -derivedDataPath ~/Downloads/telegram-macos-dd ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build`, then `scripts/sg_package.sh` (copies to `~/Downloads/Swiftgram.app`, strips symbols, signs with Developer ID using entitlements without `com.apple.developer.*` and `keychain-access-groups`).
 - API credentials: `sh scripts/sg_credentials.sh` writes `packages/ApiCredentials/Sources/ApiCredentials/SGLocalCredentials.swift` (git-ignored) from `~/.config/telegram_app_credentials`. Run it before building.
 - Settings: Settings → Swiftgram. Stored in `UserDefaults.standard` under `sg_*` keys (`packages/SGSettings`).
+
+## Lite build (branch `swiftgram-lite`)
+
+arm64 only, symbols stripped. Removed or disabled on top of `swiftgram-13.2`:
+
+| Feature | How |
+|---|---|
+| TON wallet | `WalletUI` and `WalletContext` unlinked from the app; wallet hooks return no wallet, TON links show "wallet unavailable" |
+| Share extension | `TelegramShare.appex` is no longer embedded |
+| Telegram Passport | `PassportUI` and `TGPassportMRZ` unlinked; the settings row is gone, passport links show an alert |
+| Stories | Disabled, not removed: `ChatListUI` and `PeerInfoUI` are built on `StoriesUI` types. The bar is hidden, story preloading is off, opening a story opens the profile or shows a notice (`StoryModalController.Show*`) |
+| Analytics | `Analytics` gets no engine; TelegramCore drops app log events unless `sg_telemetryEnabled` is set |
+| Crash reports | `CrashReports` unlinked, no crash card in the chat list |
+| Sparkle | `APP_STORE` is set for the app target only, so the updater code and Sparkle are out |
+| PerfLab, NetworkLab | Both are `#if DEBUG` only, so they were never in Release; `NetworkLab` is unlinked |
+
+`TranslateUI` stays: it is the translation window the Google Translate backend runs through.
 
 ## Ported
 

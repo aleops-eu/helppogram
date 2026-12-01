@@ -113,13 +113,6 @@ private func entries(_ state: State, arguments: Arguments) -> [InputDataEntry] {
     footer(sgLocalized("Settings.ConfirmCalls.Notice"))
 
     section()
-    header(sgLocalized("Settings.Section.Stories"))
-    toggles([
-        (.hideStories, sgLocalized("Settings.HideStories"), settings.hideStories, false),
-        (.warnOnStoriesOpen, sgLocalized("Settings.WarnOnStoriesOpen"), settings.warnOnStoriesOpen, false),
-    ])
-
-    section()
     header(sgLocalized("Settings.Section.ChatList"))
     toggles([
         (.allChatsHidden, sgLocalized("Settings.AllChatsHidden"), settings.allChatsHidden, false),

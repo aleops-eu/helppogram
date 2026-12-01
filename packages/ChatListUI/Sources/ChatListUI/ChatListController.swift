@@ -826,7 +826,8 @@ public class ChatListController<Context: AccountContextProtocol> : PeersListCont
         |> distinctUntilChanged
 
         
-        self.preloadStorySubscriptionsDisposable = (self.context.engine.messages.preloadStorySubscriptions(isHidden: self.mode.groupId == .archive, preferHighQuality: preferHighQualityStories)
+        let preloadStories: Signal<[EngineMedia.Id: StoryPreloadInfo], NoError> = SGSettings.shared.hideStories ? .single([:]) : self.context.engine.messages.preloadStorySubscriptions(isHidden: self.mode.groupId == .archive, preferHighQuality: preferHighQualityStories)
+        self.preloadStorySubscriptionsDisposable = (preloadStories
                    |> deliverOnMainQueue).start(next: { [weak self] resources in
                        guard let `self` = self else {
                            return

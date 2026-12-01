@@ -168,7 +168,7 @@ public final class SGSettings {
     }
 
     public var hideStories: Bool {
-        get { return self.bool(.hideStories) }
+        get { return true }
         set { self.setBool(.hideStories, newValue) }
     }
 

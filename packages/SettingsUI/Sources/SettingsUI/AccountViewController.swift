@@ -694,13 +694,6 @@ private func accountInfoEntries<Context: AccountContextProtocol>(peerView:PeerVi
     entries.append(.whiteSpace(index: index, height: 20))
     index += 1
     
-    if let peer = peerViewMainPeer(peerView) as? TelegramUser, passportVisible {
-        entries.append(.passport(index: index, viewType: .singleItem, peer: PeerEquatable(peer)))
-        index += 1
-        
-        entries.append(.whiteSpace(index: index, height: 20))
-        index += 1
-    }
     
     if !context.premiumIsBlocked {
         entries.append(.premium(index: index, viewType: .singleItem))

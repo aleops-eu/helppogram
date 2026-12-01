@@ -11,7 +11,6 @@ import Translate
 import InputView
 import TelegramMedia
 import InAppSettings
-import WalletContext
 import AppAnalytics
 
 
@@ -1562,23 +1561,7 @@ func execute(inapp:inAppLink, window: Window? = nil, isExternal: Bool = false, a
             alert(for: getWindow(context), info: value.isModern ? "nonce is empty" : "payload is empty")
             return
         }
-        _ = showModalProgress(signal: (requestSecureIdForm(accountPeerId: context.peerId, postbox: context.account.postbox, network: context.account.network, peerId: value.peerId, scope: value.scope, publicKey: value.publicKey) |> mapToSignal { form in
-            return context.account.postbox.loadedPeerWithId(context.peerId) |> castError(RequestSecureIdFormError.self) |> map { peer in
-                return (form, peer)
-            }
-        } |> deliverOnMainQueue), for: getWindow(context)).start(next: { form, peer in
-            let passport = PassportWindowController(context: context, peer: peer, request: value, form: form)
-            passport.show()
-        }, error: { error in
-            switch error {
-            case .serverError(let text):
-                alert(for: getWindow(context), info: text)
-            case .generic:
-                alert(for: getWindow(context), info: "An error occured")
-            case .versionOutdated:
-                updateAppAsYouWish(text: strings().secureIdAppVersionOutdated, updateApp: true)
-            }
-        })
+        alert(for: getWindow(context), info: "Telegram Passport is not available in this build")
         afterComplete(true)
     case let .applyLocalization(_, context, value):
         _ = showModalProgress(signal: context.engine.localization.requestLocalizationPreview(identifier: value) |> deliverOnMainQueue, for: getWindow(context)).start(next: { info in
@@ -1649,51 +1632,8 @@ func execute(inapp:inAppLink, window: Window? = nil, isExternal: Bool = false, a
             }
         })
         afterComplete(true)
-    case let .tonTransfer(link, context, _):
-        if #available(macOS 10.15, *), !WalletConfiguration.with(appConfiguration: context.appConfiguration).isAvailable {
-            showModalText(for: context.window, text: strings().inAppLinksWalletUnavailable)
-        } else if #available(macOS 10.15, *), let walletContext = context.walletContext {
-            showModal(with: WalletSendController(context: context, walletContext: walletContext, initialAddress: link), for: context.window)
-        }
-        afterComplete(true)
-    case let .sendGrams(_, context, data):
-        if #available(macOS 10.15, *), !WalletConfiguration.with(appConfiguration: context.appConfiguration).isAvailable {
-            showModalText(for: context.window, text: strings().inAppLinksWalletUnavailable)
-        } else if #available(macOS 10.15, *), let walletContext = context.walletContext {
-            let window = getWindow(context)
-            switch data {
-            case .invalid:
-                showModalText(for: window, text: strings().inAppLinksInvalidWalletLink)
-            case .wallet:
-                showWallet(context: context, for: window)
-            case let .send(recipient, amount):
-                switch walletContext.stateValue.phase {
-                case .empty, .creating, .failed:
-                    showWallet(context: context, for: window)
-                case .restoring, .wallet:
-                    switch recipient {
-                    case let .address(address):
-                        showModal(with: WalletSendController(context: context, walletContext: walletContext, initialAddress: address, initialAmount: amount), for: window)
-                    case let .username(username):
-                        let signal = context.engine.peers.resolvePeerByName(name: username, referrer: nil)
-                        |> filter { $0 != .progress }
-                        |> take(1)
-                        |> map { $0.result?._asPeer() as? TelegramUser }
-                        |> deliverOnMainQueue
-                        _ = showModalProgress(signal: signal, for: window).start(next: { user in
-                            guard let user else {
-                                showModalText(for: window, text: strings().alertUserDoesntExists)
-                                return
-                            }
-                            showModal(with: WalletSendController(context: context, walletContext: walletContext, peer: user, initialAmount: amount, completed: {
-                                closeAllModals(window: window)
-                                context.bindings.rootNavigation().push(ChatController(context: context, chatLocation: .peer(user.id)))
-                            }), for: window)
-                        })
-                    }
-                }
-            }
-        }
+    case let .tonTransfer(_, context, _), let .sendGrams(_, context, _):
+        showModalText(for: context.window, text: strings().inAppLinksWalletUnavailable)
         afterComplete(true)
     case .instantView:
         afterComplete(true)
@@ -2518,15 +2458,6 @@ enum inAppLink {
 func inApp(for url:NSString, context: AccountContext? = nil, peerId:PeerId? = nil, messageId: MessageId? = nil, openInfo:((PeerId, Bool, MessageId?, ChatInitialAction?)->Void)? = nil, hashtag:((String)->Void)? = nil, command:((String)->Void)? = nil, applyProxy:((ProxyServerSettings) -> Void)? = nil, confirm: Bool = false) -> inAppLink {
 
     let source = normalizedTelegramLinkQuery(url as String)
-    if #available(macOS 10.15, *), let context, let walletContext = context.walletContext, WalletContext.isTonConnectUrl(source) {
-        guard WalletConfiguration.with(appConfiguration: context.appConfiguration).isAvailable else {
-            return .callback(source, { _ in
-                showModalText(for: context.window, text: strings().inAppLinksWalletUnavailable)
-            })
-        }
-        return .callback(source, { walletProcessTonConnectUrl($0, context: context, walletContext: walletContext, window: context.window) })
-    }
-
     let options = InAppLinkParsingOptions(
         peerId: peerId,
         messageId: messageId,
@@ -2602,9 +2533,6 @@ func inApp(for url:NSString, context: AccountContext? = nil, peerId:PeerId? = ni
         return .theme(link: link, context: context, name: name)
     case let .tonTransfer(link, data):
         guard let context else { return .nothing }
-        if #available(macOS 10.15, *), WalletContext.transferAddress(from: link) == nil {
-            return .nothing
-        }
         return .tonTransfer(link: link, context: context, data: data)
     case let .sendGrams(link, data):
         guard let context else { return .nothing }

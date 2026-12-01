@@ -23,7 +23,6 @@
 		16B56FEBF587F29790202133 /* ChatHistoryModel in Frameworks */ = {isa = PBXBuildFile; productRef = 9650E759C3DDD8DCD577562F /* ChatHistoryModel */; };
 		16BC1E83635F062299161A94 /* SecureIdUtils in Frameworks */ = {isa = PBXBuildFile; productRef = C6EAED5AD4185B0C5EBE5149 /* SecureIdUtils */; };
 		17DAD081ED7E3CA9F2266A9E /* CommunityHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DCEE8A31059229C2DE6B3D9 /* CommunityHooksInstall.swift */; };
-		1D630F262FE12AF1E3FE2474 /* PassportHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DD2266B526D126833AB56B /* PassportHooksInstall.swift */; };
 		2037C058F06EC3DBD00E2F08 /* AvatarUIShare in Frameworks */ = {isa = PBXBuildFile; productRef = 2DBE492FD219DCD254A93957 /* AvatarUIShare */; };
 		2700B222273ADC94003E4018 /* HotKey in Frameworks */ = {isa = PBXBuildFile; productRef = 2700B221273ADC94003E4018 /* HotKey */; };
 		27034076282CF79E00D0156C /* SceneKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 27034075282CF79E00D0156C /* SceneKit.framework */; };
@@ -222,7 +221,6 @@
 		275C14132A61780F000DDACF /* expired_story.tgs in Resources */ = {isa = PBXBuildFile; fileRef = 275C14122A61780F000DDACF /* expired_story.tgs */; };
 		275DDC3A267B8702009CF884 /* bot_menu_close.tgs in Resources */ = {isa = PBXBuildFile; fileRef = 275DDC38267B8701009CF884 /* bot_menu_close.tgs */; };
 		275DDC3B267B8702009CF884 /* bot_close_menu.tgs in Resources */ = {isa = PBXBuildFile; fileRef = 275DDC39267B8702009CF884 /* bot_close_menu.tgs */; };
-		275E4B402EEC24C400BC1A68 /* Sparkle.framework in Copy Files */ = {isa = PBXBuildFile; fileRef = 9F0BCD9E2087BABC001D8D8A /* Sparkle.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		275E4B432EEC31DF00BC1A68 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 275E4B422EEC31DF00BC1A68 /* AppIcon.icon */; };
 		275E4B492EF0287E00BC1A68 /* dice_roll.tgs in Resources */ = {isa = PBXBuildFile; fileRef = 275E4B482EF0287E00BC1A68 /* dice_roll.tgs */; };
 		275E4B4B2EFA778C00BC1A68 /* menu_cocoon.tgs in Resources */ = {isa = PBXBuildFile; fileRef = 275E4B4A2EFA778C00BC1A68 /* menu_cocoon.tgs */; };
@@ -373,7 +371,6 @@
 		2795578E2AB86A65007EC996 /* libsharpyuv.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2795578D2AB86A5C007EC996 /* libsharpyuv.a */; };
 		2796FEF227423A8600DA653C /* EmojiSuggestions in Frameworks */ = {isa = PBXBuildFile; productRef = 2796FEF127423A8600DA653C /* EmojiSuggestions */; };
 		2796FEF527423D2100DA653C /* EDSunriseSet in Frameworks */ = {isa = PBXBuildFile; productRef = 2796FEF427423D2100DA653C /* EDSunriseSet */; };
-		2796FEF827423F5300DA653C /* TGPassportMRZ in Frameworks */ = {isa = PBXBuildFile; productRef = 2796FEF727423F5300DA653C /* TGPassportMRZ */; };
 		2796FEFB2742408C00DA653C /* OCR in Frameworks */ = {isa = PBXBuildFile; productRef = 2796FEFA2742408C00DA653C /* OCR */; };
 		2796FEFE274241D600DA653C /* FastBlur in Frameworks */ = {isa = PBXBuildFile; productRef = 2796FEFD274241D600DA653C /* FastBlur */; };
 		2796FF01274242D200DA653C /* GZIP in Frameworks */ = {isa = PBXBuildFile; productRef = 2796FF00274242D200DA653C /* GZIP */; };
@@ -397,7 +394,6 @@
 		27A01AEA2BA07ACF00C59661 /* fragment.tgs in Resources */ = {isa = PBXBuildFile; fileRef = 27A01AE92BA07ACF00C59661 /* fragment.tgs */; };
 		27A08A2227E8B73D00284048 /* change_sim.tgs in Resources */ = {isa = PBXBuildFile; fileRef = 27A08A2127E8B73D00284048 /* change_sim.tgs */; };
 		27A1B2C3D4E5F60718293A4B /* GeneralRowsHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27A1B2C3D4E5F60718293A4C /* GeneralRowsHooksInstall.swift */; };
-		27A35BDB2F03C73E0001B63D /* TelegramShare.appex in CopyFiles */ = {isa = PBXBuildFile; fileRef = C232EA911E1D07E700C4D38C /* TelegramShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		27A3F3186D8477CAC156B43F /* ProxyUtils in Frameworks */ = {isa = PBXBuildFile; productRef = 7D600E220F3342D01F1516C2 /* ProxyUtils */; };
 		27A6978D273D192800B33415 /* libphonenumber in Frameworks */ = {isa = PBXBuildFile; productRef = 27A6978C273D192800B33415 /* libphonenumber */; };
 		27A69790273D1DE900B33415 /* FFMpegBinding in Frameworks */ = {isa = PBXBuildFile; productRef = 27A6978F273D1DE900B33415 /* FFMpegBinding */; };
@@ -643,7 +639,6 @@
 		367BCDA1BC6451FF4CFD3829 /* BusinessHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = F09818036375031EC614E09B /* BusinessHooksInstall.swift */; };
 		36D81971401C8EA12F05F694 /* MediaRenderHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD0D55E31358C5FFD43F7B3 /* MediaRenderHooksInstall.swift */; };
 		370101C68805D67166055805 /* InputTextViewHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F8B44C354B3DF133BD84163 /* InputTextViewHooksInstall.swift */; };
-		377A5A4357E38A11A7DE2445 /* PassportUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6160E2651217B927B2F9F769 /* PassportUI */; };
 		3920C67B9ACFB9760F57B251 /* CalendarUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7A90B05BB68F1E1169134503 /* CalendarUI */; };
 		3C1D67F6706E5062060127AB /* QRCodeUtils in Frameworks */ = {isa = PBXBuildFile; productRef = FA8BADD70B40E6465ABA94DF /* QRCodeUtils */; };
 		3FBD07133FDDA4EBFDB73E9D /* ProxyUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4D88EC56FC7A2AC958338BA7 /* ProxyUI */; };
@@ -652,7 +647,6 @@
 		44CA2DA9CAA980BF3DCC85DC /* TelegramThemeHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0FBEF6A73A2A8EABDCC2720 /* TelegramThemeHooksInstall.swift */; };
 		44FE857BF62B6691D5BE524F /* FilePanelsHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F9DF469350C395CCC5F2E1 /* FilePanelsHooksInstall.swift */; };
 		4518F8F646BFF69AD02BEACD /* ChatListFilterPredicate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50709F8105EA74A00964D55C /* ChatListFilterPredicate.swift */; };
-		47B0DD3615C85A822EF78058 /* WalletUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5914C6317AE131771C31258C /* WalletUI */; };
 		48FE28EECDE540AC8773E5E2 /* FolderSharingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8308E4A0238F4910A2442132 /* FolderSharingUI */; };
 		49A4C19820630DE3402CCE37 /* BusinessUI in Frameworks */ = {isa = PBXBuildFile; productRef = 089EAF2CED6E1940E89E9C5F /* BusinessUI */; };
 		4BCEDF3FFC53B19F3C09DCB3 /* FilePanels in Frameworks */ = {isa = PBXBuildFile; productRef = 8586371AE023E25C3F729895 /* FilePanels */; };
@@ -686,7 +680,6 @@
 		949FD57F660632562D92AA10 /* CodeSyntaxKeyBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87E78883C7C3C781E2B12AA7 /* CodeSyntaxKeyBridge.swift */; };
 		96DD590B1CDC5E01B72A242D /* PasscodeUI in Frameworks */ = {isa = PBXBuildFile; productRef = E9C8543E0B95C544D50B8DCE /* PasscodeUI */; };
 		9B11872F0C9171AA9F98E01A /* WebAppUI in Frameworks */ = {isa = PBXBuildFile; productRef = F5E77B7BE66D6255F0D65432 /* WebAppUI */; };
-		9C3D251712014DBDB798F464 /* WalletUIIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0C3576FEC2B401CA8A25439 /* WalletUIIntegration.swift */; };
 		9F03680F22771A9700456348 /* anim_unarchive.json in Resources */ = {isa = PBXBuildFile; fileRef = 9F03680222771A9600456348 /* anim_unarchive.json */; };
 		9F03681022771A9700456348 /* anim_ungroup.json in Resources */ = {isa = PBXBuildFile; fileRef = 9F03680322771A9600456348 /* anim_ungroup.json */; };
 		9F03681122771A9700456348 /* archiveAvatar.json in Resources */ = {isa = PBXBuildFile; fileRef = 9F03680422771A9600456348 /* archiveAvatar.json */; };
@@ -709,7 +702,6 @@
 		9F147F7D2231543800D71BD1 /* PeerUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F147F7B2231543800D71BD1 /* PeerUtils.swift */; };
 		9F18908F2237E95400665EF5 /* VideoToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C250BA931E6E84880057CD96 /* VideoToolbox.framework */; };
 		9F21F65D20B5A9C900332C85 /* MapKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9F21F65C20B5A9C900332C85 /* MapKit.framework */; };
-		9F3D5F6322044D8700CB0CAA /* AppUpdateViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3D5F6222044D8700CB0CAA /* AppUpdateViewController.swift */; };
 		9F3EAB4520A5ED2F003FE7E3 /* ocr_nn.bin in Resources */ = {isa = PBXBuildFile; fileRef = 9F3EAB3F20A5ED2F003FE7E3 /* ocr_nn.bin */; };
 		9F4EEF8421D4F59C002C3B33 /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9F4EEF8321D4F59C002C3B33 /* Accelerate.framework */; };
 		9F7B740F2229618E006610E4 /* SharedWakeupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B740E2229618E006610E4 /* SharedWakeupManager.swift */; };
@@ -735,7 +727,6 @@
 		A778DC3423C8988300DD307B /* quiz-correct.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A778DC3223C8988300DD307B /* quiz-correct.mp3 */; };
 		A7B6DDD723ED935100B8E01C /* think_spectacular.tgs in Resources */ = {isa = PBXBuildFile; fileRef = A7B6DDD623ED8FDF00B8E01C /* think_spectacular.tgs */; };
 		A7C7215923FD473E00CE3F75 /* success_saved.tgs in Resources */ = {isa = PBXBuildFile; fileRef = A7C7215823FD473D00CE3F75 /* success_saved.tgs */; };
-		A7D08F48236AC9B6002DC240 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9F0BCD9E2087BABC001D8D8A /* Sparkle.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		A9C15C11EF1D92CB50C3C49E /* AvatarUI in Frameworks */ = {isa = PBXBuildFile; productRef = F4B0D49190392E25D95F356C /* AvatarUI */; };
 		AAFDB93441D554F4DDDD2A3C /* MMMenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18524B4FE5ADD178018D610 /* MMMenuItem.swift */; };
 		AD222865622A8F09AF07440F /* TelegramCallsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7E5BFC7C71CF642C3D445C46 /* TelegramCallsCore */; };
@@ -822,7 +813,6 @@
 		D098C7191D7E175A007784E4 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D098C7181D7E175A007784E4 /* AppDelegate.swift */; };
 		D098C71B1D7E175A007784E4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D098C71A1D7E175A007784E4 /* Assets.xcassets */; };
 		D098C71E1D7E175A007784E4 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = D098C71C1D7E175A007784E4 /* MainMenu.xib */; };
-		D0A1B2C3D4E5F60000000006 /* WalletContext in Frameworks */ = {isa = PBXBuildFile; productRef = D0A1B2C3D4E5F60000000004 /* WalletContext */; };
 		D0A1B2C3D4E5F60000000400 /* wallet_word_list.tgs in Resources */ = {isa = PBXBuildFile; fileRef = D0A1B2C3D4E5F60000000300 /* wallet_word_list.tgs */; };
 		D0A1B2C3D4E5F60000000401 /* wallet_word_check.tgs in Resources */ = {isa = PBXBuildFile; fileRef = D0A1B2C3D4E5F60000000301 /* wallet_word_check.tgs */; };
 		D0A1B2C3D4E5F60000000402 /* wallet_diamond.tgs in Resources */ = {isa = PBXBuildFile; fileRef = D0A1B2C3D4E5F60000000302 /* wallet_diamond.tgs */; };
@@ -919,10 +909,8 @@
 		30DECBEE8AA74A1A56AEF60F /* HTMLBubbles in Frameworks */ = {isa = PBXBuildFile; productRef = 589657F73B10CCEC8FF11AAC /* HTMLBubbles */; };
 		907E872C253EDB264A46DE05 /* LiteHTML in Frameworks */ = {isa = PBXBuildFile; productRef = 4C4E0EA991C8F1F2A5CD008A /* LiteHTML */; };
 		B2011E3EB7D84C48A0B9509D /* CrashRecoveryUI in Frameworks */ = {isa = PBXBuildFile; productRef = A49FDE6EE2CE45CC94854F90 /* CrashRecoveryUI */; };
-		E9E2F04E0D564351A4C88842 /* CrashReports in Frameworks */ = {isa = PBXBuildFile; productRef = 4E0F0513AE01455B9C8A6FD8 /* CrashReports */; };
 		341A9B85F159A5C4199FEC2E /* UniqueGiftBackground in Frameworks */ = {isa = PBXBuildFile; productRef = B761798CA4CFE188189A6AB9 /* UniqueGiftBackground */; };
 		3B2F0A0B83362EF95967966A /* UniqueGiftRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = 0DEAB1872DFD395632341A0A /* UniqueGiftRenderer */; };
-		66AE41BE414E764871381E57 /* NetworkLab in Frameworks */ = {isa = PBXBuildFile; productRef = 7469DEC40E415EE810C9011D /* NetworkLab */; };
 		331393073A1042CABC97EF9B /* GroupsInCommonHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16897FF349A04D74845E06D4 /* GroupsInCommonHooksInstall.swift */; };
 		953B2F12B60044E3B5EC6593 /* LiteModeHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2A0D0325EB1466499EDE5E3 /* LiteModeHooksInstall.swift */; };
 		7BE4259A2C3D4D73BBBC2302 /* SelectCountryUI in Frameworks */ = {isa = PBXBuildFile; productRef = 857E4375FE0F41E9A737B925 /* SelectCountryUI */; };
@@ -979,7 +967,6 @@
 		26F8A3445EB870ACB07A9BAA /* PasscodeCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0C39F69D94F71B3D37CE102 /* PasscodeCore */; };
 		9AB6DAD8DF0C1248CC621AFB /* PasscodeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8108E8A15C9EE293636E539F /* PasscodeCore */; };
 		4B9679F90FE2EF0F0FD21C7A /* PasscodeUIHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47318F78978A06BD3FA4B985 /* PasscodeUIHooksInstall.swift */; };
-		BE3536CA4246405D5520629A /* WalletUIHooksInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A5FA781BD7994857138FCB /* WalletUIHooksInstall.swift */; };
 		C0DEBACC1000000000000001 /* AccountResetSupport in Frameworks */ = {isa = PBXBuildFile; productRef = C0DEBACC1000000000000003 /* AccountResetSupport */; };
 		C0DEBACC1000000000000002 /* AccountResetSupport in Frameworks */ = {isa = PBXBuildFile; productRef = C0DEBACC1000000000000004 /* AccountResetSupport */; };
 		CC1B7A5AF14F2E01D7424FED /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F6E4B215D30D2FBCF08F22B /* main.swift */; };
@@ -990,13 +977,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		275E4B3E2EEC24B700BC1A68 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = D098C70D1D7E175A007784E4 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = C232EA901E1D07E700C4D38C;
-			remoteInfo = TelegramShare;
-		};
 		D827F2DD47CE9F74A24B8BD8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = D098C70D1D7E175A007784E4 /* Project object */;
@@ -1013,7 +993,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				27A35BDB2F03C73E0001B63D /* TelegramShare.appex in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1023,7 +1002,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				275E4B402EEC24C400BC1A68 /* Sparkle.framework in Copy Files */,
 			);
 			name = "Copy Files";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2113,10 +2091,8 @@
 				30DECBEE8AA74A1A56AEF60F /* HTMLBubbles in Frameworks */,
 				907E872C253EDB264A46DE05 /* LiteHTML in Frameworks */,
 				B2011E3EB7D84C48A0B9509D /* CrashRecoveryUI in Frameworks */,
-				E9E2F04E0D564351A4C88842 /* CrashReports in Frameworks */,
 				341A9B85F159A5C4199FEC2E /* UniqueGiftBackground in Frameworks */,
 				3B2F0A0B83362EF95967966A /* UniqueGiftRenderer in Frameworks */,
-				66AE41BE414E764871381E57 /* NetworkLab in Frameworks */,
 				D48F2B4F431948C6A001328C /* InactiveChannelsUI in Frameworks */,
 				B8E866BC1A347FF65CA22F95 /* SessionsUI in Frameworks */,
 				9CD2512E6BDF8F7F2A4FDBB7 /* MonetizationUI in Frameworks */,
@@ -2154,7 +2130,6 @@
 				09E53A6C762819F7497DFCAB /* ReportUI in Frameworks */,
 				49A4C19820630DE3402CCE37 /* BusinessUI in Frameworks */,
 				DEB0B9691B5A733B8FE1E26A /* ChangePhoneNumberUI in Frameworks */,
-				377A5A4357E38A11A7DE2445 /* PassportUI in Frameworks */,
 				678519A5951825488668D470 /* LocationUI in Frameworks */,
 				BD5ACD58E28E88F7076ED086 /* StarsUI in Frameworks */,
 				3FBD07133FDDA4EBFDB73E9D /* ProxyUI in Frameworks */,
@@ -2190,7 +2165,6 @@
 				3920C67B9ACFB9760F57B251 /* CalendarUI in Frameworks */,
 				62D27F14BB61247BA3765961 /* TelegramMediaUtils in Frameworks */,
 				7E8466C5B161282397E216B9 /* InstantPageUI in Frameworks */,
-				47B0DD3615C85A822EF78058 /* WalletUI in Frameworks */,
 				EDCED24F7E84452EACF1D7FB /* TelegramLinks in Frameworks */,
 				F9BDA3E6C3D34B80915B5263 /* InputDataUI in Frameworks */,
 				48FE28EECDE540AC8773E5E2 /* FolderSharingUI in Frameworks */,
@@ -2254,13 +2228,11 @@
 				277C209827A2F6160070B3BF /* YuvConversion in Frameworks */,
 				2710886A2F0E924B003451BD /* CoreMedia.framework in Frameworks */,
 				27B6D05127393A3200C785C7 /* TelegramCore in Frameworks */,
-				D0A1B2C3D4E5F60000000006 /* WalletContext in Frameworks */,
 				2796FF1027424BA800DA653C /* DateUtils in Frameworks */,
 				277C209327A2F58E0070B3BF /* ManagedFile in Frameworks */,
 				27B6D05B27393A4700C785C7 /* TGUIKit in Frameworks */,
 				27A697A9273D3A5F00B33415 /* Localization in Frameworks */,
 				27B8E7C627425279001B8DF7 /* TGModernGrowingTextView in Frameworks */,
-				A7D08F48236AC9B6002DC240 /* Sparkle.framework in Frameworks */,
 				D0DDECEA2322FA0200E1B359 /* Contacts.framework in Frameworks */,
 				27D43DA4279176FC006968A6 /* libopus.a in Frameworks */,
 				27D9130728323A74007CF40F /* RangeSet in Frameworks */,
@@ -2320,7 +2292,6 @@
 				C250B0331DB788B3004E9FBE /* Foundation.framework in Frameworks */,
 				27D43DB42791779C006968A6 /* libmac_framework_objc_static.a in Frameworks */,
 				27D9131128353E58007CF40F /* StoreKit.framework in Frameworks */,
-				2796FEF827423F5300DA653C /* TGPassportMRZ in Frameworks */,
 				278B89A62791939700ECF71C /* libwebp in Frameworks */,
 				C253A9671D92E3AF00CDC850 /* AVFoundation.framework in Frameworks */,
 				273C04052C2B75E900AF2751 /* MediaPlayer.framework in Frameworks */,
@@ -3723,7 +3694,6 @@
 			);
 			dependencies = (
 				4F3B0F64E65A2AC4EEC0B039 /* PBXTargetDependency */,
-				275E4B3F2EEC24B700BC1A68 /* PBXTargetDependency */,
 			);
 			name = Telegram;
 			packageProductDependencies = (
@@ -3752,10 +3722,8 @@
 				589657F73B10CCEC8FF11AAC /* HTMLBubbles */,
 				4C4E0EA991C8F1F2A5CD008A /* LiteHTML */,
 				A49FDE6EE2CE45CC94854F90 /* CrashRecoveryUI */,
-				4E0F0513AE01455B9C8A6FD8 /* CrashReports */,
 				B761798CA4CFE188189A6AB9 /* UniqueGiftBackground */,
 				0DEAB1872DFD395632341A0A /* UniqueGiftRenderer */,
-				7469DEC40E415EE810C9011D /* NetworkLab */,
 				3DB8EBB382994860A7329BE8 /* InactiveChannelsUI */,
 				0F0EAA893216DB1A83C05075 /* SessionsUI */,
 				7ECE0362121351138A9A9953 /* MonetizationUI */,
@@ -3793,7 +3761,6 @@
 				357D2BED3A9417343AE36AA7 /* ReportUI */,
 				089EAF2CED6E1940E89E9C5F /* BusinessUI */,
 				208F8B84B41B78DDAAFF8C44 /* ChangePhoneNumberUI */,
-				6160E2651217B927B2F9F769 /* PassportUI */,
 				FCCA59F669F765A3A6CA7F68 /* LocationUI */,
 				4E8355E827939C5A984998FD /* StarsUI */,
 				4D88EC56FC7A2AC958338BA7 /* ProxyUI */,
@@ -3829,7 +3796,6 @@
 				7A90B05BB68F1E1169134503 /* CalendarUI */,
 				A4E3C3A7FB92511ACDA24FFA /* TelegramMediaUtils */,
 				D67F7BB3735A3A6996E236D4 /* InstantPageUI */,
-				5914C6317AE131771C31258C /* WalletUI */,
 				8FA6B684E86A434A964AF09D /* TelegramLinks */,
 				8F9D13B4F3C94F7BB3E2A0AC /* InputDataUI */,
 				8308E4A0238F4910A2442132 /* FolderSharingUI */,
@@ -3847,7 +3813,6 @@
 				27F3B75327391E6B00B81F10 /* TelegramIconsTheme */,
 				27B6D04E27393A2A00C785C7 /* TelegramApi */,
 				27B6D05027393A3200C785C7 /* TelegramCore */,
-				D0A1B2C3D4E5F60000000004 /* WalletContext */,
 				27B6D05227393A3600C785C7 /* Postbox */,
 				27B6D05427393A3D00C785C7 /* GraphCore */,
 				27B6D05627393A3D00C785C7 /* GraphUI */,
@@ -3868,7 +3833,6 @@
 				276651DB273D574900671FB4 /* ApiCredentials */,
 				2796FEF127423A8600DA653C /* EmojiSuggestions */,
 				2796FEF427423D2100DA653C /* EDSunriseSet */,
-				2796FEF727423F5300DA653C /* TGPassportMRZ */,
 				2796FEFA2742408C00DA653C /* OCR */,
 				2796FEFD274241D600DA653C /* FastBlur */,
 				2796FF00274242D200DA653C /* GZIP */,
@@ -4676,7 +4640,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				4E29D9BCA23EC764A8C52357 /* WidgetEngineInstall.swift in Sources */,
-				BE3536CA4246405D5520629A /* WalletUIHooksInstall.swift in Sources */,
 				4B9679F90FE2EF0F0FD21C7A /* PasscodeUIHooksInstall.swift in Sources */,
 				E568F0911A11424B5B985A64 /* AccountManagerSetup.swift in Sources */,
 				A9BDB73AA29A9BFA116FCA8A /* FeatureNavigationHooksInstall.swift in Sources */,
@@ -4750,7 +4713,6 @@
 				E4A1D275EA80BBF95787896F /* ReportHooksInstall.swift in Sources */,
 				7B1578F6DEB008625ED7386C /* StarsHooksInstall.swift in Sources */,
 				367BCDA1BC6451FF4CFD3829 /* BusinessHooksInstall.swift in Sources */,
-				1D630F262FE12AF1E3FE2474 /* PassportHooksInstall.swift in Sources */,
 				2F06EB197370C8B6B685C79F /* LocationHooksInstall.swift in Sources */,
 				E10BCFA94FC9D8B59747ED2F /* ProxyHooksInstall.swift in Sources */,
 				63CDEBCB582D5F44D0C67788 /* PremiumHooksInstall.swift in Sources */,
@@ -4776,7 +4738,6 @@
 				27A1B2C3D4E5F60718293A4B /* GeneralRowsHooksInstall.swift in Sources */,
 				12D364FFF19D45B18AA545D6 /* InputDataUIHooksInstall.swift in Sources */,
 				CD43762E46BA48F697A64271 /* FolderSharingUIIntegration.swift in Sources */,
-				9C3D251712014DBDB798F464 /* WalletUIIntegration.swift in Sources */,
 				AD3BD9CEA2704F31B1959842 /* SidebarUIIntegration.swift in Sources */,
 				F6679659E4D9A18FC9DBFF58 /* Exports.swift in Sources */,
 				AAFDB93441D554F4DDDD2A3C /* MMMenuItem.swift in Sources */,
@@ -4793,7 +4754,6 @@
 				27CEA34D27B2A31B00472CB1 /* SupportAccountContext.swift in Sources */,
 				9F7B741122296FD7006610E4 /* SharedNotificationManager.swift in Sources */,
 				9F7B740F2229618E006610E4 /* SharedWakeupManager.swift in Sources */,
-				9F3D5F6322044D8700CB0CAA /* AppUpdateViewController.swift in Sources */,
 				C2303E8A1D9A76D800098E12 /* MainViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -4809,11 +4769,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		275E4B3F2EEC24B700BC1A68 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = C232EA901E1D07E700C4D38C /* TelegramShare */;
-			targetProxy = 275E4B3E2EEC24B700BC1A68 /* PBXContainerItemProxy */;
-		};
 		4F3B0F64E65A2AC4EEC0B039 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 685F0F9AA720136F75F49A14 /* WidgetEngineService */;
@@ -4985,7 +4940,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.aleops.SwiftgramMac;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = PRODUCTION;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "PRODUCTION APP_STORE";
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_ENFORCE_EXCLUSIVE_ACCESS = off;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
@@ -5508,10 +5463,6 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = EDSunriseSet;
 		};
-		2796FEF727423F5300DA653C /* TGPassportMRZ */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TGPassportMRZ;
-		};
 		2796FEFA2742408C00DA653C /* OCR */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = OCR;
@@ -5801,10 +5752,6 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = MessageTextUtils;
 		};
-		5914C6317AE131771C31258C /* WalletUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = WalletUI;
-		};
 		5A62F6BDEB7EDB55D4C17A92 /* FoundationUtils */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FoundationUtils;
@@ -5812,10 +5759,6 @@
 		5A7B5A29CF4A290EA668ACCD /* DiceCache */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DiceCache;
-		};
-		6160E2651217B927B2F9F769 /* PassportUI */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = PassportUI;
 		};
 		628D5AA4A6D72DB9D1FDCC23 /* EmojiReplacements */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -5940,10 +5883,6 @@
 		C6EAED5AD4185B0C5EBE5149 /* SecureIdUtils */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SecureIdUtils;
-		};
-		D0A1B2C3D4E5F60000000004 /* WalletContext */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = WalletContext;
 		};
 		D1169B1E9AE6B5F668ED57D6 /* AffiliateUI */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -6118,10 +6057,6 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = CrashRecoveryUI;
 		};
-		4E0F0513AE01455B9C8A6FD8 /* CrashReports */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = CrashReports;
-		};
 		B761798CA4CFE188189A6AB9 /* UniqueGiftBackground */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = UniqueGiftBackground;
@@ -6129,10 +6064,6 @@
 		0DEAB1872DFD395632341A0A /* UniqueGiftRenderer */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = UniqueGiftRenderer;
-		};
-		7469DEC40E415EE810C9011D /* NetworkLab */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = NetworkLab;
 		};
 		857E4375FE0F41E9A737B925 /* SelectCountryUI */ = {
 			isa = XCSwiftPackageProductDependency;

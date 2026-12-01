@@ -31,7 +31,6 @@
 @_exported import PasscodeUI
 @_exported import MediaRecorderUI
 @_exported import DustLayer
-@_exported import WalletUI
 @_exported import InstantPageUI
 @_exported import PaymentsUI
 @_exported import CalendarUI
@@ -51,7 +50,6 @@
 @_exported import SecureIdUtils
 @_exported import ProxyUtils
 @_exported import ProxyUI
-@_exported import PassportUI
 @_exported import BusinessUI
 @_exported import ChangePhoneNumberUI
 @_exported import LocationUI
