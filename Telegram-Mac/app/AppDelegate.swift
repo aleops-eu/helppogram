@@ -688,6 +688,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                 
                 _ = signal.start(next: { updated in
                     if let (theme, animated) = updated {
+                        Dock.setThemeAppIcon(dark: theme.colors.isDark)
                         if self.contextValue == nil {
                             telegramUpdateTheme(theme, window: window, animated: animated)
                         } else {

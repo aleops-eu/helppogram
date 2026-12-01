@@ -84,20 +84,19 @@ public final class DockControl {
     }
     
     private func observeSelection() {
-        let isDark = appearanceSignal |> map { $0.presentation.colors.isDark } |> distinctUntilChanged
-        let signal = combineLatest(self.icons, dockSettings(accountManager: accountManager), isDark)
+        let signal = combineLatest(self.icons, dockSettings(accountManager: accountManager))
         |> distinctUntilChanged(isEqual: { previous, current in
-            previous.0 == current.0 && previous.1 == current.1 && previous.2 == current.2
+            previous.0 == current.0 && previous.1 == current.1
         })
         |> deliverOnMainQueue
-        update.set(signal.start(next: { [weak self] icons, settings, isDark in
+        update.set(signal.start(next: { [weak self] icons, settings in
             guard let self else {
                 return
             }
             self.applyResource.set(nil)
 
             guard let selected = settings.iconSelected, selected != TelegramApplicationIcons.Icon.defaultIconName else {
-                Dock.setThemeAppIcon(dark: isDark)
+                Dock.setCustomAppIcon(path: nil)
                 return
             }
             if let icon = icons.icons.first(where: { $0.file.fileName == selected }) {

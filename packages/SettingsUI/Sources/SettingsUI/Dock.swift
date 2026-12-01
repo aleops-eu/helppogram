@@ -6,10 +6,24 @@ public final class Dock {
     private static var appliedPath: String?
     private static var hasAppliedIcon = false
 
+    private static var isDarkTheme: Bool?
+
+    private static var themeIcon: NSImage? {
+        guard let isDarkTheme else {
+            return nil
+        }
+        return NSImage(named: isDarkTheme ? "DockIconNight" : "DockIconDawn")
+    }
+
     public static func setThemeAppIcon(dark: Bool) {
         assert(Thread.isMainThread)
-        setCustomAppIcon(path: nil)
-        NSApplication.shared.applicationIconImage = NSImage(named: dark ? "DockIconNight" : "DockIconDawn")
+        guard isDarkTheme != dark else {
+            return
+        }
+        isDarkTheme = dark
+        if appliedPath == nil {
+            NSApplication.shared.applicationIconImage = themeIcon
+        }
     }
 
     public static func setCustomAppIcon(path: String?) {
@@ -29,7 +43,7 @@ public final class Dock {
             image = nil
         }
 
-        NSApplication.shared.applicationIconImage = image
+        NSApplication.shared.applicationIconImage = image ?? themeIcon
         appliedPath = path
         hasAppliedIcon = true
 
