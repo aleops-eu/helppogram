@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "DockIconNight.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
