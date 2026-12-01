@@ -1,3 +1,4 @@
+import SGSettings
 import Cocoa
 import TelegramCore
 import ObjcUtils
@@ -395,7 +396,7 @@ public class Sender: NSObject {
                             if size.width / 10 > size.height || size.height < 40 {
                                 makeFileMedia(true)
                             } else {
-                                let data = compressImageToJPEG(image, quality: 0.75)
+                                let data = compressImageToJPEG(image, quality: Float(SGSettings.shared.outgoingPhotoQuality) / 100.0)
                                 let path = NSTemporaryDirectory() + "tg_image_\(arc4random()).jpeg"
                                 FileManager.default.createFile(atPath: path, contents: data)
 

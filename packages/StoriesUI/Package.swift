@@ -49,6 +49,7 @@ let deps: [(String, String)] = [
     ("ChatModeTypes", "../ChatModeTypes"),
     ("InlineStickerLayer", "../InlineStickerLayer"),
     ("PerfLab", "../PerfLab"),
+    ("SGSettings", "../SGSettings"),
 ]
 
 let package = Package(

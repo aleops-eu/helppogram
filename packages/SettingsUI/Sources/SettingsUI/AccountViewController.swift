@@ -1,4 +1,5 @@
 import Cocoa
+import SGSettings
 import AppAnalytics
 import TGUIKit
 import TelegramCore
@@ -149,6 +150,7 @@ private enum AccountInfoEntry<Context: AccountContextProtocol> : TableItemListNo
     case stories(index: Int, viewType: GeneralViewType)
     case attach(index: Int, AttachMenuBot, viewType: GeneralViewType)
     case general(index: Int, viewType: GeneralViewType)
+    case swiftgram(index: Int, viewType: GeneralViewType)
     case stickers(index: Int, viewType: GeneralViewType)
     case notifications(index: Int, viewType: GeneralViewType, status: NotificationAuthorizationStatus)
     case language(index: Int, viewType: GeneralViewType, current: String)
@@ -191,6 +193,8 @@ private enum AccountInfoEntry<Context: AccountContextProtocol> : TableItemListNo
             return .index(6)
         case .general:
             return .index(7)
+        case .swiftgram:
+            return .index(997)
         case .proxy:
             return .index(8)
         case .notifications:
@@ -259,6 +263,8 @@ private enum AccountInfoEntry<Context: AccountContextProtocol> : TableItemListNo
         case let .attach(index, _, _):
             return index
         case let  .general(index, _):
+            return index
+        case let .swiftgram(index, _):
             return index
         case let  .proxy(index, _, _):
             return index
@@ -364,6 +370,10 @@ private enum AccountInfoEntry<Context: AccountContextProtocol> : TableItemListNo
         case let .general(_, viewType):
             return GeneralInteractedRowItem(initialSize, stableId: stableId, name: strings().accountSettingsGeneral, icon: theme.icons.settingsGeneral, activeIcon: theme.icons.settingsGeneralActive, type: .next, viewType: viewType, action: {
                 arguments.presentController(GeneralSettingsViewController(arguments.context), true)
+            }, inset:NSEdgeInsets(left: 12, right: 12), customTheme: .initialize(theme, background: .clear))
+        case let .swiftgram(_, viewType):
+            return GeneralInteractedRowItem(initialSize, stableId: stableId, name: sgLocalized("Settings.Title"), icon: theme.icons.settingsGeneral, activeIcon: theme.icons.settingsGeneralActive, type: .next, viewType: viewType, action: {
+                arguments.presentController(SwiftgramSettingsController(context: arguments.context), true)
             }, inset:NSEdgeInsets(left: 12, right: 12), customTheme: .initialize(theme, background: .clear))
         case let .stories(_, viewType):
             return GeneralInteractedRowItem(initialSize, stableId: stableId, name: strings().accountSettingsMyProfile, icon: theme.icons.settingsStories, activeIcon: theme.icons.settingsStoriesActive, type: .next, viewType: viewType, action: {
@@ -666,6 +676,8 @@ private func accountInfoEntries<Context: AccountContextProtocol>(peerView:PeerVi
     entries.append(.language(index: index, viewType: .singleItem, current: language.localizedName))
     index += 1
     entries.append(.stickers(index: index, viewType: .singleItem))
+    index += 1
+    entries.append(.swiftgram(index: index, viewType: .singleItem))
     index += 1
     
     if hasFilters {

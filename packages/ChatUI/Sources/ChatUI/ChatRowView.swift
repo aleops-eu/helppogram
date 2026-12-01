@@ -1,4 +1,5 @@
 import Cocoa
+import SGSettings
 import TGUIKit
 import TelegramCore
 import TGModernGrowingTextView
@@ -2558,6 +2559,10 @@ public class ChatRowView: TableRowView, Notifable, MultipleSelectable, ChatTextS
     
     public override func doubleClick(in location: NSPoint) {
         if let item = self.item as? ChatRowItem, isAllowedToDoubleAction(location), let message = item.message {
+            if SGSettings.shared.messageDoubleClickActionOutgoing == .edit, !message.isIncoming(item.context.account, false), canEditMessage(message, chatInteraction: item.chatInteraction, context: item.context) {
+                item.chatInteraction.beginEditingMessage(message)
+                return
+            }
             item.chatInteraction.setupReplyMessage(message, .init(messageId: message.id, quote: nil, innerSubject: nil))
         }
     }

@@ -1827,7 +1827,7 @@ enum GroupInfoEntry<Context: AccountContextProtocol>: PeerInfoEntry {
             })
         case let .peerId(_, value, viewType):
             return  TextAndLabelItem(initialSize, stableId: stableId.hashValue, label: "PEER ID", copyMenuText: strings().textCopyText, text: value, context: arguments.context, viewType: viewType, canCopy: true, _copyToClipboard: {
-                arguments.copy(value)
+                arguments.copy(value.components(separatedBy: " · ").first ?? value)
             })
         case let .setTitle(_, text, viewType):
             return InputDataRowItem(initialSize, stableId: stableId.hashValue, mode: .plain, error: nil, viewType: viewType, currentText: text, placeholder: nil, inputPlaceholder: strings().peerInfoGroupTitlePleceholder, filter: { $0 }, updated: arguments.updateEditingName, limit: 255)
@@ -2344,8 +2344,8 @@ func groupInfoEntries<Context: AccountContextProtocol>(view: PeerView, arguments
             if !usernames.isEmpty {
                 aboutBlock.append(GroupInfoEntry<Context>.addressName(section: GroupInfoSection.desc.rawValue, name: usernames, viewType: .singleItem))
             }
-            if FastSettings.canViewPeerId {
-                aboutBlock.append(GroupInfoEntry<Context>.peerId(section: GroupInfoSection.desc.rawValue, value: "\(group.id.id._internalGetInt64Value())", viewType: .singleItem))
+            if sgShowPeerIdRow() {
+                aboutBlock.append(GroupInfoEntry<Context>.peerId(section: GroupInfoSection.desc.rawValue, value: sgPeerIdRowText(group, cachedData: view.cachedData), viewType: .singleItem))
             }
 
             applyBlock(aboutBlock)

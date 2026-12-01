@@ -44,6 +44,7 @@ let deps: [(String, String)] = [
     ("ApiCredentials", "../ApiCredentials"),
     ("Translate", "../Translate"),
     ("InlineStickerLayer", "../InlineStickerLayer"),
+    ("SGSettings", "../SGSettings"),
 ]
 
 let package = Package(

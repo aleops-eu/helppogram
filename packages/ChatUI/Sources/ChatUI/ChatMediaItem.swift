@@ -406,7 +406,7 @@ public class ChatMediaItem: ChatRowItem {
     
     public override func makeContentSize(_ width: CGFloat) -> NSSize {
         let size = ChatLayoutUtils.contentSize(for: media, with: width, hasText: message?.text.isEmpty == false || (isBubbled && (commentsBubbleData != nil || message?.isImported == true)))
-        return size
+        return sgScaledStickerSize(size, media: media)
     }
     
     public override func menuItems(in location: NSPoint) -> Signal<[ContextMenuItem], NoError> {

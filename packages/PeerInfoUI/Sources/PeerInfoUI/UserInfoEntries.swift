@@ -2560,7 +2560,7 @@ enum UserInfoEntry<Context: AccountContextProtocol>: PeerInfoEntry {
             })
         case let .peerId(_, value, viewType):
             return  TextAndLabelItem(initialSize, stableId: stableId.hashValue, label: "PEER ID", copyMenuText: strings().textCopyText, text: value, context: arguments.context, viewType: viewType, canCopy: true, _copyToClipboard: {
-                arguments.copy(value)
+                arguments.copy(value.components(separatedBy: " · ").first ?? value)
             })
         case let .businessLocation(_, peer, location, viewType):
             return PeerInfoLocationRowItem(initialSize, stableId: stableId.hashValue, context: arguments.context, peer: peer._asPeer(), location: location, viewType: viewType, open: {
@@ -3103,10 +3103,10 @@ func userInfoEntries<Context: AccountContextProtocol>(view: PeerView, arguments:
                 
             }
             
-            if FastSettings.canViewPeerId, state.editingState == nil {
+            if sgShowPeerIdRow(), state.editingState == nil {
                 entries.append(UserInfoEntry<Context>.section(sectionId: sectionId))
                 sectionId += 1
-                entries.append(UserInfoEntry<Context>.peerId(sectionId: sectionId, value: "\(user.id.id._internalGetInt64Value())", viewType: .singleItem))
+                entries.append(UserInfoEntry<Context>.peerId(sectionId: sectionId, value: sgPeerIdRowText(user, cachedData: view.cachedData), viewType: .singleItem))
             }
             
             if mediaTabsData.loaded && !mediaTabsData.collections.isEmpty, let controller = arguments.mediaController() {

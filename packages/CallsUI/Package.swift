@@ -34,6 +34,7 @@ let deps: [(String, String)] = [
     ("PushToTalk", "../PushToTalk"),
     ("PerfLab", "../PerfLab"),
     ("SceneEffects", "../SceneEffects"),
+    ("SGSettings", "../SGSettings"),
 ]
 
 let package = Package(

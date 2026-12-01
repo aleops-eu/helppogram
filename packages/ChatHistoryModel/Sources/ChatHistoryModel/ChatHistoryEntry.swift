@@ -1,3 +1,4 @@
+import SGSettings
 import Cocoa
 import TGUIKit
 import Postbox
@@ -665,6 +666,16 @@ public func messageEntries(_ messagesEntries: [MessageHistoryEntry], location: C
     
     if let cachedData = cachedData as? CachedChannelData, cachedData.isNotAccessible {
         messagesEntries = []
+    }
+
+    if !SGSettings.shared.messageFilterKeywords.isEmpty {
+        messagesEntries = messagesEntries.filter { entry in
+            let message = entry.message
+            if !message.flags.contains(.Incoming) {
+                return true
+            }
+            return !SGSettings.shared.messageMatchesFilter(message.text)
+        }
     }
     
     var topMessageIndex: Int? = nil

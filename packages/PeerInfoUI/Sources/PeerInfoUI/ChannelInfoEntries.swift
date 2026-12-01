@@ -1177,7 +1177,7 @@ enum ChannelInfoEntry<Context: AccountContextProtocol>: PeerInfoEntry {
             })
         case let .peerId(_, value, viewType):
             return  TextAndLabelItem(initialSize, stableId: stableId.hashValue, label: "PEER ID", copyMenuText: strings().textCopyText, text: value, context: arguments.context, viewType: viewType, canCopy: true, _copyToClipboard: {
-                arguments.copy(value)
+                arguments.copy(value.components(separatedBy: " · ").first ?? value)
             })
         case let .report(_, viewType):
             return GeneralInteractedRowItem(initialSize, stableId: stableId.hashValue, name: strings().peerInfoReport, type: .none, viewType: viewType, action: { () in
@@ -1395,8 +1395,8 @@ func channelInfoEntries<Context: AccountContextProtocol>(view: PeerView, argumen
             if !usernames.isEmpty {
                 aboutBlock.append(.userName(sectionId: .desc, value: usernames, viewType: .singleItem))
             }
-            if FastSettings.canViewPeerId {
-                aboutBlock.append(.peerId(sectionId: .desc, value: "\(channel.id.id._internalGetInt64Value())", viewType: .singleItem))
+            if sgShowPeerIdRow() {
+                aboutBlock.append(.peerId(sectionId: .desc, value: sgPeerIdRowText(channel, cachedData: view.cachedData), viewType: .singleItem))
             }
             applyBlock(aboutBlock)
             

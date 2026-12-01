@@ -1,5 +1,6 @@
 import Foundation
 import Cocoa
+import SGSettings
 import MediaRecorderUI
 import TGUIKit
 import TGUIKit
@@ -2040,8 +2041,8 @@ public class ChatInputView: View, Notifable {
         }
         var anim = animated
         var appearingSendAs: ChatInputSendAsView?
-        let hasSendAs = inputState.sendAsPeers?.isEmpty == false
-        if let sendAsPeers = inputState.sendAsPeers, !sendAsPeers.isEmpty && inputState.state == .normal {
+        let hasSendAs = inputState.sendAsPeers?.isEmpty == false && !SGSettings.shared.disableSendAsButton
+        if let sendAsPeers = inputState.sendAsPeers, !sendAsPeers.isEmpty && inputState.state == .normal && !SGSettings.shared.disableSendAsButton {
             let current: ChatInputSendAsView
             if let view = self.sendAsView {
                 current = view

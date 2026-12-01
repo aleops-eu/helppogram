@@ -1,4 +1,5 @@
 import Cocoa
+import SGSettings
 import TGUIKit
 import Postbox
 import TelegramCore
@@ -2327,7 +2328,12 @@ open class PeersListController<Context: AccountContextProtocol>: TelegramGeneric
             self.topics = nil
         }
         if mode.isPlain && !isContacts {
-            self.storyList = context.engine.messages.storySubscriptions(isHidden: mode.groupId == .archive)
+            self.storyList = combineLatest(context.engine.messages.storySubscriptions(isHidden: mode.groupId == .archive), SGSettings.shared.updated) |> map { stories, _ in
+                if SGSettings.shared.hideStories {
+                    return EngineStorySubscriptions(accountItem: nil, items: [], hasMoreToken: nil)
+                }
+                return stories
+            }
         } else {
             self.storyList = nil
         }

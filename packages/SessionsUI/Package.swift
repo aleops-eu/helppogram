@@ -18,6 +18,7 @@ let deps: [(String, String)] = [
     ("ColorPalette", "../ColorPalette"),
     ("TelegramIconsTheme", "../TelegramIconsTheme"),
     ("ApiCredentials", "../ApiCredentials"),
+    ("SGSettings", "../SGSettings"),
 ]
 
 let package = Package(

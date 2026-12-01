@@ -1,4 +1,5 @@
 import Cocoa
+import SGSettings
 import SwiftSignalKit
 import TelegramCore
 import TGUIKit
@@ -223,6 +224,11 @@ private func entries(_ state: State, arguments: Arguments) -> [InputDataEntry] {
 
     entries.append(.general(sectionId: sectionId, index: index, value: .none, error: nil, identifier: .init("version"), data: InputDataGeneralData(name: strings().sessionModalControllerVersion, color: theme.colors.text, type: .context(state.session.appVersion), viewType: .innerItem, enabled: true)))
     index += 1
+
+    if SGSettings.shared.showSessionApiId, !state.session.isCurrent {
+        entries.append(.general(sectionId: sectionId, index: index, value: .none, error: nil, identifier: .init("sg_api_id"), data: InputDataGeneralData(name: "API ID", color: theme.colors.text, type: .context("\(state.session.apiId)"), viewType: .innerItem, enabled: true)))
+        index += 1
+    }
 
     let system = [state.session.platform, state.session.systemVersion].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: " ")
     entries.append(.general(sectionId: sectionId, index: index, value: .none, error: nil, identifier: .init("os"), data: InputDataGeneralData(name: strings().sessionModalControllerOS, color: theme.colors.text, type: .context(system), viewType: .lastItem, enabled: true)))

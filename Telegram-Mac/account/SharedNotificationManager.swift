@@ -750,7 +750,7 @@ final class SharedNotificationManager : NSObject, NSUserNotificationCenterDelega
                                 notification.soundName = nil
                             }
                                                         
-                            if self.activeAccounts.accounts.count > 1 && !screenIsLocked {
+                            if self.activeAccounts.accounts.count > 1 && !screenIsLocked && !UserDefaults.standard.bool(forKey: "sg_hideAccountInNotifications") {
                                 title += " → \(accountPeer.addressName ?? accountPeer.displayTitle)"
                             }
                                                         
@@ -967,7 +967,7 @@ final class SharedNotificationManager : NSObject, NSUserNotificationCenterDelega
             for story in notifications {
                 let hidden = story.hideSender || screenIsLocked
                 var title = hidden ? appName : story.peer._asPeer().displayTitle
-                if self.activeAccounts.accounts.count > 1 && !screenIsLocked {
+                if self.activeAccounts.accounts.count > 1 && !screenIsLocked && !UserDefaults.standard.bool(forKey: "sg_hideAccountInNotifications") {
                     title += " → \(accountPeer.addressName ?? accountPeer.displayTitle)"
                 }
                 let notification = NSUserNotification()

@@ -1,4 +1,5 @@
 import Cocoa
+import SGSettings
 import TGUIKit
 import SwiftSignalKit
 import Postbox
@@ -749,6 +750,9 @@ public class ChatListController<Context: AccountContextProtocol> : PeersListCont
         }
         
         if changedFolder {
+            if case .plain = self.mode, SGSettings.shared.rememberLastFolder {
+                SGSettings.shared.setLastFolder(accountId: "\(context.peerId.toInt64())", folderId: ChatListUIHooks.shared.chatListFilterId(data.filter))
+            }
             self.removeRevealStateIfNeeded(nil)
             self.genericView.tableView.scroll(to: .up(true))
             self.folderUpdatesDisposable.set(context.engine.peers.pollChatFolderUpdates(folderId: ChatListUIHooks.shared.chatListFilterId(data.filter)).start())
@@ -952,7 +956,12 @@ public class ChatListController<Context: AccountContextProtocol> : PeersListCont
         
         let storyState: Signal<EngineStorySubscriptions?, NoError>
         if self.mode.groupId == .root {
-            storyState = context.engine.messages.storySubscriptions(isHidden: true) |> map(Optional.init)
+            storyState = combineLatest(context.engine.messages.storySubscriptions(isHidden: true), SGSettings.shared.updated) |> map { stories, _ in
+                if SGSettings.shared.hideStories {
+                    return nil
+                }
+                return Optional(stories)
+            }
         } else {
             storyState = .single(nil)
         }
@@ -1340,6 +1349,8 @@ public class ChatListController<Context: AccountContextProtocol> : PeersListCont
                         .withUpdatedSidebar(filters.sidebar)
                         .withUpdatedShowTags(filters.showTags)
                     if !first, let updated = filters.list.first(where: { ChatListUIHooks.shared.chatListFilterId($0) == ChatListUIHooks.shared.chatListFilterId(current.filter) }) {
+                        current = current.withUpdatedFilter(updated)
+                    } else if first, let context = self?.context, SGSettings.shared.rememberLastFolder, let lastId = SGSettings.shared.lastFolder(accountId: "\(context.peerId.toInt64())"), let updated = filters.list.first(where: { ChatListUIHooks.shared.chatListFilterId($0) == lastId }) {
                         current = current.withUpdatedFilter(updated)
                     } else {
                         current = current.withUpdatedFilter(nil)

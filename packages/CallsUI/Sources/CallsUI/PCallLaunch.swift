@@ -1,4 +1,5 @@
 import Cocoa
+import SGSettings
 import SwiftSignalKit
 import TelegramCore
 import InAppSettings
@@ -25,6 +26,31 @@ public func phoneCall(context: any AccountContextProtocol, peerId:PeerId, ignore
 }
 
 public func phoneCall(account: Account, sharedContext: any SharedAccountContextProtocol, window: Window?, peerId:PeerId, ignoreSame:Bool = false, isVideo: Bool = false) -> Signal<PCallResult, NoError> {
+    if SGSettings.shared.confirmCalls, !ignoreSame, let alertWindow = window ?? CallsCoreHooks.shared.activeWindow() {
+        return account.postbox.transaction { transaction -> Peer? in
+            return transaction.getPeer(peerId)
+        }
+        |> deliverOnMainQueue
+        |> mapToSignal { peer -> Signal<Bool, NoError> in
+            return Signal { subscriber in
+                let name = peer?.displayTitle ?? ""
+                verifyAlert(for: alertWindow, header: sgLocalized(isVideo ? "Calls.ConfirmVideoTitle" : "Calls.ConfirmTitle", name), ok: sgLocalized("Calls.Call"), successHandler: { _ in
+                    subscriber.putNext(true)
+                    subscriber.putCompletion()
+                }, cancelHandler: {
+                    subscriber.putCompletion()
+                })
+                return EmptyDisposable
+            }
+        }
+        |> mapToSignal { _ -> Signal<PCallResult, NoError> in
+            return sgPhoneCallConfirmed(account: account, sharedContext: sharedContext, window: window, peerId: peerId, ignoreSame: ignoreSame, isVideo: isVideo)
+        }
+    }
+    return sgPhoneCallConfirmed(account: account, sharedContext: sharedContext, window: window, peerId: peerId, ignoreSame: ignoreSame, isVideo: isVideo)
+}
+
+private func sgPhoneCallConfirmed(account: Account, sharedContext: any SharedAccountContextProtocol, window: Window?, peerId:PeerId, ignoreSame:Bool, isVideo: Bool) -> Signal<PCallResult, NoError> {
     
     let alertWindow = window ?? CallsCoreHooks.shared.activeWindow()
     

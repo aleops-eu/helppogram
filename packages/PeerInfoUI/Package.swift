@@ -66,6 +66,7 @@ let deps: [(String, String)] = [
     ("InlineMediaGrid", "../InlineMediaGrid"),
     ("PerfLab", "../PerfLab"),
     ("AppAnalytics", "../AppAnalytics"),
+    ("SGSettings", "../SGSettings"),
 ]
 
 let package = Package(

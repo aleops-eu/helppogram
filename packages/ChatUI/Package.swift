@@ -70,6 +70,7 @@ let deps: [(String, String)] = [
     ("TGVideoCameraMovie", "../TGVideoCameraMovie"),
     ("HTMLBubbles", "../HTMLBubbles"),
     ("AppAnalytics", "../AppAnalytics"),
+    ("SGSettings", "../SGSettings"),
 ]
 
 let package = Package(

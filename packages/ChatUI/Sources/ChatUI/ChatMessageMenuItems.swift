@@ -1629,10 +1629,17 @@ public func chatMenuItems(for message: Message, entry: ChatHistoryEntry?, textLa
             }
         }
 
+        var sgSelectedText: String?
+        if let layout = data.textLayout?.0, layout.selectedRange.hasSelectText, NSMaxRange(layout.selectedRange.range) <= layout.attributedString.length {
+            sgSelectedText = layout.attributedString.attributedSubstring(from: layout.selectedRange.range).string
+        }
+        let sgBlock = sgMessageMenuItems(message: data.message, chatInteraction: data.chatInteraction, protected: protected, isService: isService, selectedText: sgSelectedText)
+
         let blocks:[[ContextMenuItem]] = [zeroBlock, firstBlock,
                                           add_secondBlock,
                                           thirdBlock,
                                           secondBlock,
+                                          sgBlock,
                                           fourthBlock,
                                           fifthBlock,
                                           sixBlock, sevenBlock].filter { !$0.isEmpty }

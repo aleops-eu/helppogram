@@ -18,6 +18,9 @@ public extension PeerColor {
         return nameColors(context.peerNameColors, isDark: isDark)
     }
     func nameColors(_ colors: PeerNameColors, isDark: Bool = theme.colors.isDark)-> PeerNameColors.Colors {
+        return sgApplyNameColorSaturation(self.sgRawNameColors(colors, isDark: isDark))
+    }
+    private func sgRawNameColors(_ colors: PeerNameColors, isDark: Bool)-> PeerNameColors.Colors {
         switch self {
         case let .preset(value):
             return colors.get(value)
@@ -57,4 +60,31 @@ public extension PeerColor {
             return value.collectibleId
         }
     }
+}
+
+private func sgNameColorSaturation() -> CGFloat {
+    guard let value = UserDefaults.standard.object(forKey: "sg_accountColorsSaturation") as? NSNumber else {
+        return 1.0
+    }
+    return max(0.0, min(1.0, CGFloat(value.intValue) / 100.0))
+}
+
+private func sgDesaturate(_ color: NSColor, _ factor: CGFloat) -> NSColor {
+    guard let rgb = color.usingColorSpace(.sRGB) else {
+        return color
+    }
+    var hue: CGFloat = 0
+    var saturation: CGFloat = 0
+    var brightness: CGFloat = 0
+    var alpha: CGFloat = 0
+    rgb.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+    return NSColor(hue: hue, saturation: saturation * factor, brightness: brightness, alpha: alpha)
+}
+
+public func sgApplyNameColorSaturation(_ colors: PeerNameColors.Colors) -> PeerNameColors.Colors {
+    let factor = sgNameColorSaturation()
+    if factor >= 1.0 {
+        return colors
+    }
+    return PeerNameColors.Colors(main: sgDesaturate(colors.main, factor), secondary: colors.secondary.map { sgDesaturate($0, factor) }, tertiary: colors.tertiary.map { sgDesaturate($0, factor) })
 }

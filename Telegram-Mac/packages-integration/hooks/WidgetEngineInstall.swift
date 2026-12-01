@@ -2,6 +2,6 @@ import Foundation
 import WidgetEngineXPC
 
 func installWidgetEngineService() {
-    let serviceName = WidgetEngineXPC.embeddedServiceName() ?? "ru.keepcoder.Telegram.WidgetEngineService"
+    let serviceName = WidgetEngineXPC.embeddedServiceName() ?? "com.aleops.SwiftgramMac.WidgetEngineService"
     WidgetEngineXPC.install(serviceName: serviceName)
 }

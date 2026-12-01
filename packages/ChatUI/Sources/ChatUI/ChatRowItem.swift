@@ -1,4 +1,5 @@
 import Cocoa
+import SGSettings
 import AppAnalytics
 import TGUIKit
 import TelegramCore
@@ -355,7 +356,11 @@ public class ChatRowItem: TableRowItem {
             if isLikable {
                 tempWidth -= 35
             }
-            widthForContent = min(tempWidth, min_block_width)
+            if sgIsWideChannelPost(chatInteraction.presentation.peer) {
+                widthForContent = tempWidth
+            } else {
+                widthForContent = min(tempWidth, min_block_width)
+            }
             
             
         } else {
@@ -1862,7 +1867,7 @@ public class ChatRowItem: TableRowItem {
         } else if hasNoReactionsLayout {
             return nil
         } else if let message = self.messages.first {
-            if chatInteraction.isLogInteraction || entry.isFakeMessage || chatInteraction.isPeerSavedMessages || unsupported {
+            if chatInteraction.isLogInteraction || entry.isFakeMessage || chatInteraction.isPeerSavedMessages || unsupported || SGSettings.shared.hideReactions {
                 hasNoReactionsLayout = true
                 return nil
             }
@@ -2628,7 +2633,7 @@ public class ChatRowItem: TableRowItem {
                 guestChatBadge = layout
             }
             
-            let dateFormatter = DateSelectorUtil.chatDateFormatter
+            let dateFormatter = sgChatDateFormatter()
             let dateColor = isStateOverlayLayout ? stateOverlayTextColor : (!hasBubble ? theme.colors.grayText : theme.chat.grayText(isIncoming, object.renderType == .bubble))
             
             let dateFont: NSFont = renderType == .bubble ? .normal(.small) : .normal(.short)
@@ -2645,7 +2650,7 @@ public class ChatRowItem: TableRowItem {
                 self.date = TextViewLayout(attr, maximumNumberOfLines: 1)
                 self.date?.measure(width: .greatestFiniteMagnitude)
 
-            } else  if message.timestamp != scheduleWhenOnlineTimestamp && message.adAttribute == nil, chatInteraction.mode.customChatContents == nil || chatInteraction.mode.customChatContents?.kind.isHTMLDemo == true, (message.editedTime == nil || !message_primary_edited_date) {
+            } else  if message.timestamp != scheduleWhenOnlineTimestamp && message.adAttribute == nil, !sgHidesTimestamp(message), chatInteraction.mode.customChatContents == nil || chatInteraction.mode.customChatContents?.kind.isHTMLDemo == true, (message.editedTime == nil || !message_primary_edited_date) {
                 var time:TimeInterval = TimeInterval(message.timestamp)
                 time -= context.timeDifference
                 
@@ -2771,10 +2776,10 @@ public class ChatRowItem: TableRowItem {
                         let time: String
                         if Calendar.current.isDateInToday(editedDate) {
                             string = strings().chatRowEdited("\(strings().timeToday) \(strings().timeAt)")
-                            time = DateSelectorUtil.chatDateFormatter.string(from: editedDate)
+                            time = sgChatDateFormatter().string(from: editedDate)
                         } else if Calendar.current.isDateInYesterday(editedDate) {
                             string = strings().chatRowEdited("\(strings().timeYesterday) \(strings().timeAt)")
-                            time = DateSelectorUtil.chatDateFormatter.string(from: editedDate)
+                            time = sgChatDateFormatter().string(from: editedDate)
                         } else {
                             time = DateUtils.string(forLastSeen: editedAttribute.date)
                         }

@@ -46,6 +46,7 @@ let deps: [(String, String)] = [
     ("HTMLBubbles", "../HTMLBubbles"),
     ("AppAnalytics", "../AppAnalytics"),
     ("RevealOptions", "../RevealOptions"),
+    ("SGSettings", "../SGSettings"),
 ]
 
 let package = Package(

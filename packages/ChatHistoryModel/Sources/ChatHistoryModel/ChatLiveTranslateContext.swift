@@ -1,4 +1,5 @@
 import Foundation
+import SGSettings
 import NaturalLanguage
 import Postbox
 import SwiftSignalKit
@@ -535,8 +536,9 @@ public final class ChatLiveTranslateContext {
             }
             
             var translationState = translationState
+            let sgUnlocked = SGSettings.shared.translationBackend == .gtranslate
             if let peer = peer {
-                if !peer.isPremium {
+                if !peer.isPremium && !sgUnlocked {
                     let showPaywall = settings.paywall?.show ?? true
                     translationState?.paywall = showPaywall
                     isHidden = isHidden || !showPaywall
@@ -552,9 +554,9 @@ public final class ChatLiveTranslateContext {
             }
             
             if !isHidden && translationState?.fromLang != translationState?.toLang  {
-                return (translationState, appearance, peer?.isPremium == true, autoTranslate)
+                return (translationState, appearance, peer?.isPremium == true || sgUnlocked, autoTranslate)
             } else {
-                return (nil, appearance, peer?.isPremium == true, autoTranslate)
+                return (nil, appearance, peer?.isPremium == true || sgUnlocked, autoTranslate)
             }
             
         } |> deliverOnPrepareQueue

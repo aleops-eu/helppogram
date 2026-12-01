@@ -1,4 +1,7 @@
 import Cocoa
+import SGSettings
+
+private var sgStoryWarningBypass: Bool = false
 import TGUIKit
 import Postbox
 import TelegramCore
@@ -4298,6 +4301,14 @@ public final class StoryModalController<Context: AccountContextProtocol> : Modal
     }
     
     public static func ShowStories(context: Context, isHidden: Bool, initialId: StoryInitialIndex?, singlePeer: Bool = false, analyticsContext: AnalyticsContext? = nil) {
+        if SGSettings.shared.warnOnStoriesOpen && !sgStoryWarningBypass {
+            verifyAlert(for: context.window, header: sgLocalized("Stories.WarnTitle"), information: sgLocalized("Stories.WarnText"), successHandler: { _ in
+                sgStoryWarningBypass = true
+                ShowStories(context: context, isHidden: isHidden, initialId: initialId, singlePeer: singlePeer, analyticsContext: analyticsContext)
+                sgStoryWarningBypass = false
+            })
+            return
+        }
         let origin = Analytics.shared.captureContext(engine: context.engine, peerId: initialId?.peerId ?? context.peerId, inherited: analyticsContext ?? Analytics.shared.unresolvedContext())
         let presentation = origin.beginPresentation()
         defer { presentation.end() }
@@ -4338,6 +4349,14 @@ public final class StoryModalController<Context: AccountContextProtocol> : Modal
 
     }
     public static func ShowSingleStory(context: Context, storyId: StoryId, initialId: StoryInitialIndex?, readGlobally: Bool = true, emptyCallback:(()->Void)? = nil, analyticsContext: AnalyticsContext? = nil) {
+        if SGSettings.shared.warnOnStoriesOpen && !sgStoryWarningBypass {
+            verifyAlert(for: context.window, header: sgLocalized("Stories.WarnTitle"), information: sgLocalized("Stories.WarnText"), successHandler: { _ in
+                sgStoryWarningBypass = true
+                ShowSingleStory(context: context, storyId: storyId, initialId: initialId, readGlobally: readGlobally, emptyCallback: emptyCallback, analyticsContext: analyticsContext)
+                sgStoryWarningBypass = false
+            })
+            return
+        }
         let origin = Analytics.shared.captureContext(engine: context.engine, peerId: storyId.peerId, inherited: analyticsContext ?? Analytics.shared.unresolvedContext())
         let presentation = origin.beginPresentation()
         defer { presentation.end() }
@@ -4393,6 +4412,14 @@ public final class StoryModalController<Context: AccountContextProtocol> : Modal
         
     }
     public static func ShowListStory(context: Context, listContext: StoryListContext, peerId: PeerId, initialId: StoryInitialIndex?, analyticsContext: AnalyticsContext? = nil) {
+        if SGSettings.shared.warnOnStoriesOpen && !sgStoryWarningBypass {
+            verifyAlert(for: context.window, header: sgLocalized("Stories.WarnTitle"), information: sgLocalized("Stories.WarnText"), successHandler: { _ in
+                sgStoryWarningBypass = true
+                ShowListStory(context: context, listContext: listContext, peerId: peerId, initialId: initialId, analyticsContext: analyticsContext)
+                sgStoryWarningBypass = false
+            })
+            return
+        }
         let origin = Analytics.shared.captureContext(engine: context.engine, peerId: peerId, inherited: analyticsContext ?? Analytics.shared.unresolvedContext())
         let presentation = origin.beginPresentation()
         defer { presentation.end() }
