@@ -43,9 +43,14 @@ public final class Dock {
             image = nil
         }
 
+        let hadCustomIcon = appliedPath != nil
         NSApplication.shared.applicationIconImage = image ?? themeIcon
         appliedPath = path
         hasAppliedIcon = true
+
+        if path == nil && !hadCustomIcon {
+            return
+        }
 
         iconUpdate?.cancel()
         let bundlePath = Bundle.main.bundlePath

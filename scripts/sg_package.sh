@@ -69,6 +69,7 @@ if [ -n "${NOTARY_PROFILE:-}" ]; then
     STAGE="$WORK/dmg"
     mkdir -p "$STAGE"
     ditto "$OUT" "$STAGE/$NAME.app"
+    xattr -dr com.apple.quarantine "$STAGE/$NAME.app" 2>/dev/null || true
     ln -s /Applications "$STAGE/Applications"
     rm -f "$DMG"
     hdiutil create -volname "$NAME" -srcfolder "$STAGE" -fs HFS+ -format ULFO -ov "$DMG"
