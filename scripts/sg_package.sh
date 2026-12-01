@@ -37,14 +37,14 @@ rm -rf "$OUT/Contents/PlugIns" "$OUT/Contents/Frameworks/Sparkle.framework" "$OU
     /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Swiftgram" "$OUT/Contents/Info.plist"
 
 while IFS= read -r -d '' bin; do
-    if file "$bin" | grep -q "Mach-O"; then
+    if [ -z "${NOSTRIP:-}" ] && file "$bin" | grep -q "Mach-O"; then
         lipo "$bin" -thin arm64 -output "$bin.thin" 2>/dev/null && mv "$bin.thin" "$bin" || true
         strip -x "$bin" 2>/dev/null || true
     fi
 done < <(find "$OUT/Contents/Frameworks" -type f -print0)
 
-for bin in "$OUT/Contents/MacOS/Telegram" "$OUT"/Contents/XPCServices/*.xpc/Contents/MacOS/*; do
-    strip "$bin"
+for bin in $([ -n "${NOSTRIP:-}" ] || echo "$OUT/Contents/MacOS/Telegram" "$OUT"/Contents/XPCServices/*.xpc/Contents/MacOS/*); do
+    strip -x "$bin"
 done
 
 while IFS= read -r -d '' item; do
