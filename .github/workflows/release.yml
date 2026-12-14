@@ -76,8 +76,13 @@ jobs:
         env:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
-          [ -n "$TG_API_ID" ] && [ -n "$TG_API_HASH" ] || { echo "::error::TG_API_ID and TG_API_HASH secrets are required"; exit 1; }
+          if [ -z "$TG_API_ID" ] || [ -z "$TG_API_HASH" ]; then
+            [ "$PUBLISH" = "true" ] && { echo "::error::TG_API_ID and TG_API_HASH secrets are required"; exit 1; }
+            echo "::warning::no API credentials, building with placeholders"
+            TG_API_ID=1; TG_API_HASH=00000000000000000000000000000000
+          fi
           mkdir -p ~/.config
           printf 'api_id=%s\napi_hash=%s\n' "$TG_API_ID" "$TG_API_HASH" > ~/.config/telegram_app_credentials
           sh scripts/sg_credentials.sh
