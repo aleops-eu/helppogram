@@ -1,0 +1,113 @@
+name: upstream-sync
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM_REPO: TelegramMessenger/telegram-macos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Find the latest upstream release
+        id: check
+        run: |
+          git remote add upstream "https://github.com/$UPSTREAM_REPO.git"
+          git fetch --no-tags upstream master
+          line=$(git log upstream/master --format='%H %s' | grep -E "Merge branch 'release'.*\(([0-9]+\.[0-9]+(\.[0-9]+)?)\)$" | head -1)
+          latest=$(echo "$line" | grep -oE '\(([0-9]+\.[0-9]+(\.[0-9]+)?)\)$' | tr -d '()')
+          current=$(tr -d '[:space:]' < helppogram/upstream-version)
+          echo "current=$current latest=$latest"
+          newer=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)
+          if [ -z "$latest" ] || [ "$newer" = "$current" ]; then
+            echo "update=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "update=true" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          core=$(git ls-tree upstream/master submodules/telegram-ios | awk '{print $3}')
+          echo "core=$core" >> "$GITHUB_OUTPUT"
+
+      - name: Issue helper
+        if: steps.check.outputs.update == 'true'
+        run: |
+          cat > "$RUNNER_TEMP/issue.sh" <<'SH'
+          title="$1"; body="$2"
+          n=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+          SH
+
+      - name: Core must be public
+        id: core
+        if: steps.check.outputs.update == 'true'
+        env:
+          LATEST: ${{ steps.check.outputs.latest }}
+          CORE: ${{ steps.check.outputs.core }}
+        run: |
+          if gh api "repos/TelegramMessenger/Telegram-iOS/commits/$CORE" --jq .sha >/dev/null 2>&1; then
+            echo "public=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "public=false" >> "$GITHUB_OUTPUT"
+            sh "$RUNNER_TEMP/issue.sh" "Upstream $LATEST: Telegram-iOS core is not public yet" \
+              "telegram-macos $LATEST pins submodules/telegram-ios to $CORE, which is not in the public TelegramMessenger/Telegram-iOS repository. The sync retries daily."
+          fi
+
+      - name: Merge
+        id: merge
+        if: steps.core.outputs.public == 'true'
+        env:
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-ff --no-edit -m "Merge upstream telegram-macos $LATEST" upstream/master; then
+            {
+              echo "Merging upstream/master ($LATEST) into main conflicts in:"
+              echo
+              git diff --name-only --diff-filter=U | sed 's/^/- /'
+              echo
+              echo "Port the Helppogram changes by hand, set helppogram/upstream-version to $LATEST, push to main and run the release workflow."
+            } > "$RUNNER_TEMP/body.md"
+            git merge --abort
+            sh "$RUNNER_TEMP/issue.sh" "Upstream $LATEST: merge needs a manual port" "$(cat "$RUNNER_TEMP/body.md")"
+            echo "merged=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git -c "url.https://github.com/.insteadOf=git@github.com:" submodule update --init --depth 1 submodules/telegram-ios || \
+            git -c "url.https://github.com/.insteadOf=git@github.com:" submodule update --init submodules/telegram-ios
+          git -C submodules/telegram-ios apply "$PWD/scripts/telegram-ios-macos.patch"
+          if ! git -C submodules/telegram-ios apply --check "$PWD/scripts/helppogram-core.patch"; then
+            sh "$RUNNER_TEMP/issue.sh" "Upstream $LATEST: core patch does not apply" \
+              "The app merge of $LATEST is clean, but scripts/helppogram-core.patch no longer applies to Telegram-iOS ${{ steps.check.outputs.core }}. Rebase the patch, then push to main."
+            echo "merged=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git -C submodules/telegram-ios checkout -- .
+          echo "$LATEST" > helppogram/upstream-version
+          git add helppogram/upstream-version
+          git commit -m "Track upstream telegram-macos $LATEST"
+          git push origin HEAD:main
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: sync
+    if: needs.sync.outputs.merged == 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      publish: true
+    secrets: inherit

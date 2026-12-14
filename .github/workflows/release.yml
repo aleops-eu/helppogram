@@ -1,0 +1,172 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Sign, notarize and publish a GitHub release
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  XCODE_APP: /Applications/Xcode_26.3.app
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+
+jobs:
+  build:
+    runs-on: ${{ vars.HG_RUNNER || 'macos-26' }}
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Use HTTPS for submodules
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git config --global url."https://gitlab.com/".insteadOf "git@gitlab.com:"
+
+      - name: Submodules
+        run: git submodule update --init --recursive --depth 1 --jobs 8 || git submodule update --init --recursive --jobs 8
+
+      - name: Toolchain
+        run: |
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+          xcodebuild -downloadComponent MetalToolchain || true
+          brew install cmake ninja meson nasm yasm autoconf libtool automake pkg-config || true
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then softwareupdate --install-rosetta --agree-to-license; fi
+
+      - name: Patch abseil for clang
+        run: |
+          f=submodules/tg_owt/src/third_party/abseil-cpp/absl/base/attributes.h
+          [ -f "$f" ] && sed -i '' \
+            -e 's|^#define ABSL_ATTRIBUTE_LIFETIME_BOUND \[\[clang::lifetimebound\]\]|#define ABSL_ATTRIBUTE_LIFETIME_BOUND|' \
+            -e 's|^#define ABSL_ATTRIBUTE_LIFETIME_BOUND __attribute__((lifetimebound))|#define ABSL_ATTRIBUTE_LIFETIME_BOUND|' "$f" || true
+
+      - name: Version
+        id: version
+        run: |
+          upstream=$(tr -d '[:space:]' < helppogram/upstream-version)
+          echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
+          echo "tag=v$upstream-hg.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "subhash=$(git submodule status --recursive | shasum -a 256 | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Framework cache
+        uses: actions/cache@v4
+        with:
+          path: core-xprojects/*/build
+          key: frameworks-xcode26.3-${{ steps.version.outputs.subhash }}-${{ hashFiles('scripts/*.sh', 'scripts/*.py', 'scripts/*.patch', 'core-xprojects/**/*.pbxproj') }}
+          restore-keys: |
+            frameworks-xcode26.3-${{ steps.version.outputs.subhash }}-
+
+      - name: Telegram API credentials
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          [ -n "$TG_API_ID" ] && [ -n "$TG_API_HASH" ] || { echo "::error::TG_API_ID and TG_API_HASH secrets are required"; exit 1; }
+          mkdir -p ~/.config
+          printf 'api_id=%s\napi_hash=%s\n' "$TG_API_ID" "$TG_API_HASH" > ~/.config/telegram_app_credentials
+          sh scripts/sg_credentials.sh
+
+      - name: Prepare core
+        run: sh scripts/hg_prepare_core.sh
+
+      - name: Build frameworks
+        run: bash scripts/configure_frameworks.sh
+
+      - name: Build app
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Telegram-Mac.xcworkspace -scheme Telegram -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO \
+            build | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: unable|\*\* BUILD" || true
+          test -x "$RUNNER_TEMP/dd/Build/Products/Release/Telegram.app/Contents/MacOS/Telegram"
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore
+
+      - name: Signing keychain
+        if: inputs.publish
+        env:
+          P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          for v in P12_BASE64 P12_PASSWORD ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64; do
+            [ -n "${!v}" ] || { echo "::error::secret for $v is missing"; exit 1; }
+          done
+          kc="$RUNNER_TEMP/sign.keychain-db"
+          kcpass=$(uuidgen)
+          security create-keychain -p "$kcpass" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$kcpass" "$kc"
+          echo "$P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$kc" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kcpass" "$kc" >/dev/null
+          existing=$(security list-keychains -d user | tr -d '"' | xargs)
+          security list-keychains -d user -s "$kc" $existing
+          rm "$RUNNER_TEMP/cert.p12"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/asc.p8"
+          xcrun notarytool store-credentials hg-notary --key "$RUNNER_TEMP/asc.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID"
+          rm "$RUNNER_TEMP/asc.p8"
+          security find-identity -v -p codesigning "$kc"
+
+      - name: Package
+        if: inputs.publish
+        env:
+          DERIVED: ${{ runner.temp }}/dd
+          OUT: ${{ runner.temp }}/out/Helppogram.app
+          NOTARY_PROFILE: hg-notary
+        run: |
+          mkdir -p "$(dirname "$OUT")"
+          bash scripts/sg_package.sh
+
+      - name: Zip unsigned app
+        if: ${{ !inputs.publish }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          ditto -c -k --keepParent "$RUNNER_TEMP/dd/Build/Products/Release/Telegram.app" "$RUNNER_TEMP/out/Helppogram-unsigned.zip"
+
+      - name: Upload unsigned app
+        if: ${{ !inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Helppogram-unsigned
+          path: ${{ runner.temp }}/out/Helppogram-unsigned.zip
+
+      - name: Release
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          UPSTREAM: ${{ steps.version.outputs.upstream }}
+        run: |
+          dmg="$RUNNER_TEMP/out/Helppogram-$UPSTREAM.dmg"
+          mv "$RUNNER_TEMP/out/Helppogram.dmg" "$dmg"
+          gh release create "$TAG" "$dmg" --target "$GITHUB_SHA" --title "Helppogram $UPSTREAM (build $GITHUB_RUN_NUMBER)" \
+            --notes "Built from Telegram for macOS $UPSTREAM (upstream https://github.com/TelegramMessenger/telegram-macos) with Helppogram changes. Apple Silicon only, signed and notarized."
+
+      - name: Clean up keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/sign.keychain-db" 2>/dev/null || true

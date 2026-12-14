@@ -61,3 +61,9 @@ arm64 only, symbols stripped. Removed or disabled on top of `swiftgram-13.2`:
 - Server-backed Swiftgram features: Pro / paywall / IAP, `SGAPI`, registration date service, web settings, content restriction overrides.
 - Story stealth mode (Premium server feature).
 - Channel bottom button, pull to next channel: no equivalent on macOS.
+
+## Releases (GitHub Actions)
+
+- `upstream-sync` runs daily. When TelegramMessenger/telegram-macos has a newer `Merge branch 'release' (X.Y.Z)` than `helppogram/upstream-version`, it checks that the pinned Telegram-iOS core is public, merges upstream into `main`, checks that `scripts/helppogram-core.patch` still applies, bumps `helppogram/upstream-version` and calls `release`. A conflict or a non-public core opens an issue instead.
+- `release` builds on `macos-26` with Xcode 26.3 (override the runner with the `HG_RUNNER` repository variable), signs with Developer ID, notarizes, and publishes `Helppogram-X.Y.Z.dmg` as release `vX.Y.Z-hg.N`. Run it by hand with `publish` off to get an unsigned build artifact.
+- Secrets: `TG_API_ID`, `TG_API_HASH`, `DEVELOPER_ID_P12_BASE64`, `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`.
