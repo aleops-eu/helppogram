@@ -20,6 +20,7 @@ jobs:
       merged: ${{ steps.merge.outputs.merged }}
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       UPSTREAM_REPO: TelegramMessenger/telegram-macos
     steps:
       - uses: actions/checkout@v4
