@@ -113,6 +113,20 @@ private func entries(_ state: State, arguments: Arguments) -> [InputDataEntry] {
     footer(sgLocalized("Settings.ConfirmCalls.Notice"))
 
     section()
+    header(sgLocalized("Settings.Section.Stories"))
+    toggles(settings.storiesEnabled ? [
+        (.storiesEnabled, sgLocalized("Settings.StoriesEnabled"), true, false),
+        (.warnOnStoriesOpen, sgLocalized("Settings.WarnOnStoriesOpen"), settings.warnOnStoriesOpen, false),
+    ] : [
+        (.storiesEnabled, sgLocalized("Settings.StoriesEnabled"), false, false),
+    ])
+    footer(sgLocalized("Settings.StoriesEnabled.Notice"))
+
+    section()
+    header(sgLocalized("Settings.Section.AppIcon"))
+    selector(.appIcon, title: sgLocalized("Settings.AppIcon"), current: settings.appIcon, all: SGSettings.AppIcon.allCases, titleFor: { sgLocalized("Settings.AppIcon.\($0.rawValue)") }, viewType: .singleItem)
+
+    section()
     header(sgLocalized("Settings.Section.ChatList"))
     toggles([
         (.allChatsHidden, sgLocalized("Settings.AllChatsHidden"), settings.allChatsHidden, false),
@@ -256,6 +270,9 @@ public func SwiftgramSettingsController(context: any AccountContextProtocol) -> 
         applied(key)
     }, setString: { key, value in
         SGSettings.shared.setString(key, value)
+        if key == .appIcon {
+            Dock.applyHelppogramIcon()
+        }
         applied(key)
     })
 

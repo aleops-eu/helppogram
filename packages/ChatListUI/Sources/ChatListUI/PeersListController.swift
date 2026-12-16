@@ -28,6 +28,8 @@ import InlineStickerLayer
 import HTMLBubbles
 import AppAnalytics
 
+public var hgOpenSettings: (() -> Void)?
+
 public struct PeerListHiddenItems : Equatable {
     public var archive: ItemHideStatus
     public var generalTopic: ItemHideStatus?
@@ -1073,6 +1075,7 @@ public class PeerListContainerView : Control {
     private var removalUndo: ChatRemovalUndoView?
     private var proxy: ProxyView?
     private var compose:ImageButton?
+    private var settingsButton: ImageButton?
     private var backButton: ImageButton?
     private var glassContainer: NSView?
 
@@ -1192,6 +1195,7 @@ public class PeerListContainerView : Control {
 
     
     public var openProxy:((Control)->Void)? = nil
+    public var openSettings:(()->Void)? = nil
     public var openCurrentProfile:((PeerId)->Void)? = nil
     public var openStatus:((Control)->Void)? = nil {
         didSet {
@@ -1282,6 +1286,37 @@ public class PeerListContainerView : Control {
             self.compose = nil
         }
         
+        let hasSettingsButton = state.splitState != .minimisize && state.mode == .plain && !state.isContacts && hgOpenSettings != nil
+
+        if hasSettingsButton {
+            let current: ImageButton
+            if let view = self.settingsButton {
+                current = view
+            } else {
+                current = ImageButton(frame: NSMakeRect(0, (statusHeight - 30) / 2.0, 30, 30))
+                current.layer?.cornerRadius = .cornerRadius
+                current.autohighlight = false
+                current.animates = false
+                current.scaleOnClick = true
+                current.set(handler: { [weak self] _ in
+                    self?.openSettings?()
+                }, for: .Click)
+                self.settingsButton = current
+                statusContainer.addSubview(current)
+            }
+            let base = theme.icons.tab_settings.highlight(color: theme.colors.accent)
+            let icon = generateImage(NSMakeSize(20, 20), contextGenerator: { size, ctx in
+                ctx.clear(size.bounds)
+                ctx.draw(base, in: size.bounds)
+            }) ?? base
+            current.set(image: icon, for: .Normal)
+            current.set(image: icon, for: .Hover)
+            current.setAccessibilityLabel(strings().accountViewControllerTitle)
+        } else if let view = self.settingsButton {
+            performSubviewRemoval(view, animated: animated)
+            self.settingsButton = nil
+        }
+
         let hasForumTitle = state.splitState != .minimisize && (delta != nil || state.appear == .short || displaysFullForumHeader)
         
         if hasForumTitle, let forumData = state.forumPeer {
@@ -1312,6 +1347,9 @@ public class PeerListContainerView : Control {
         
         if let compose = self.compose {
             controlPoint.x -= compose.frame.width
+        }
+        if let settingsButton = self.settingsButton {
+            controlPoint.x -= settingsButton.frame.width
         }
         
         let hasControls = state.splitState != .minimisize && mode.isPlain && mode == .plain
@@ -1634,6 +1672,9 @@ public class PeerListContainerView : Control {
         if let proxy = self.proxy {
             maxTitleWidth -= proxy.frame.width
         }
+        if let settingsButton = self.settingsButton {
+            maxTitleWidth -= settingsButton.frame.width
+        }
         
         self.titleView.updateState(state, arguments: arguments, communityTitle: self.communityTitle, maxWidth: maxTitleWidth, animated: transition.isAnimated)
         
@@ -1706,6 +1747,13 @@ public class PeerListContainerView : Control {
             }
         }
         
+        if let view = settingsButton {
+            controlPoint.x -= componentSize.width
+            transition.updateFrame(view: view, frame: CGRect(origin: controlPoint, size: componentSize))
+            view.isHidden = progress <= 0
+            transition.updateAlpha(view: view, alpha: progress)
+        }
+
         if let view = forumTitle {
             transition.updateFrame(view: view, frame: CGRect(origin: .zero, size: NSMakeSize(size.width, 50)))
             transition.updateAlpha(view: view, alpha: 1 - progress)
@@ -1724,6 +1772,9 @@ public class PeerListContainerView : Control {
             } else if let compose = compose {
                 glassFrame = compose.frame
             }
+            if let settingsButton = settingsButton, !glassFrame.isEmpty {
+                glassFrame = glassFrame.union(settingsButton.frame)
+            }
             transition.updateFrame(view: glassContainer, frame: glassFrame)
             (glassContainer as? LiquidGlassView)?.updateLayout(size: glassFrame.size, transition: transition)
             transition.updateAlpha(view: glassContainer, alpha: progress)
@@ -1732,8 +1783,10 @@ public class PeerListContainerView : Control {
         if let view = self.backButton {
             transition.updateFrame(view: view, frame: backRect(size: size))
             if state.splitState == .minimisize || inlineBackButton || state.mode.groupId == .archive || state.mode.isSavedMessages || state.mode.isCommunity || displaysFullForumHeader {
+                view.isHidden = false
                 transition.updateAlpha(view: view, alpha: 1)
             } else {
+                view.isHidden = progress >= 1
                 transition.updateAlpha(view: view, alpha: 1 - progress)
             }
         }
@@ -2760,6 +2813,10 @@ open class PeersListController<Context: AccountContextProtocol>: TelegramGeneric
         
         genericView.openProxy = { _ in
             openProxySettings()
+        }
+
+        genericView.openSettings = {
+            hgOpenSettings?()
         }
         
         genericView.openCurrentProfile = { peerId in

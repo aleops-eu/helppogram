@@ -493,7 +493,7 @@ final class AuthorizedApplicationContext: NSObject, SplitViewDelegate {
             guard let `self` = self else {
                 fatalError("Cannot use bindings. Application context is not exists")
             }
-            self.leftController.tabController.select(index: self.leftController.chatIndex)
+            self.leftController.showChatList()
             self.leftController.globalSearch(search, peerId: peerId, cached: cached)
         }, entertainment: { [weak self, weak context] () -> EntertainmentViewController in
             guard let context = context else {
@@ -911,11 +911,11 @@ final class AuthorizedApplicationContext: NSObject, SplitViewDelegate {
             case .settings:
                 self.launchAction = .preferences
                 _ready.set(leftController.settings.ready.get())
-                leftController.tabController.select(index: leftController.settingsIndex)
+                leftController.showSettingsPanel()
             case let .profile(peer, necessary):
                 
                 _ready.set(leftController.chatList.ready.get())
-                self.leftController.tabController.select(index: self.leftController.chatIndex)
+                self.leftController.showChatList()
 
                 if (necessary || context.layout != .single) {
                     let controller = PeerInfoController(context: context, peer: peer._asPeer())
@@ -925,15 +925,15 @@ final class AuthorizedApplicationContext: NSObject, SplitViewDelegate {
                     self.launchAction = .navigate(controller)
 
                     self._ready.set(combineLatest(self.leftController.chatList.ready.get(), controller.ready.get()) |> map { $0 && $1 })
-                    self.leftController.tabController.select(index: self.leftController.chatIndex)
+                    self.leftController.showChatList()
                 } else {
                     _ready.set(leftController.chatList.ready.get())
-                    self.leftController.tabController.select(index: self.leftController.chatIndex)
+                    self.leftController.showChatList()
                 }
             case let .chat(peerId, necessary):
                 
                 _ready.set(leftController.chatList.ready.get())
-                self.leftController.tabController.select(index: self.leftController.chatIndex)
+                self.leftController.showChatList()
                 
                 if (necessary || context.layout != .single) {
                     let controller = ChatController(context: context, chatLocation: .peer(peerId))
@@ -943,18 +943,18 @@ final class AuthorizedApplicationContext: NSObject, SplitViewDelegate {
                     self.launchAction = .navigate(controller)
 
                     self._ready.set(combineLatest(self.leftController.chatList.ready.get(), controller.ready.get()) |> map { $0 && $1 })
-                    self.leftController.tabController.select(index: self.leftController.chatIndex)
+                    self.leftController.showChatList()
                 } else {
                    // self._ready.set(.single(true))
                     _ready.set(leftController.chatList.ready.get())
-                    self.leftController.tabController.select(index: self.leftController.chatIndex)
+                    self.leftController.showChatList()
                 }
             case let .story(peerId):
                 self.launchAction = .story(peerId)
                 _ready.set(leftController.chatList.ready.get())
-                self.leftController.tabController.select(index: self.leftController.chatIndex)
+                self.leftController.showChatList()
             case let .thread(threadId, fromId, threadData, _):
-                self.leftController.tabController.select(index: self.leftController.chatIndex)
+                self.leftController.showChatList()
                 self._ready.set(self.leftController.chatList.ready.get())
                 
                 if let fromId = fromId {
@@ -966,7 +966,7 @@ final class AuthorizedApplicationContext: NSObject, SplitViewDelegate {
         } else {
            // self._ready.set(.single(true))
             _ready.set(leftController.chatList.ready.get())
-            leftController.tabController.select(index: leftController.chatIndex)
+            leftController.showChatList()
           //  _ready.set(leftController.ready.get())
         }
         
@@ -1153,17 +1153,17 @@ final class AuthorizedApplicationContext: NSObject, SplitViewDelegate {
         if let launchAction = launchAction {
             switch launchAction {
             case let .navigate(controller):
-                leftController.tabController.select(index: leftController.chatIndex)
+                leftController.showChatList()
                 context.bindings.rootNavigation().push(controller, context.layout == .single)
             case .preferences:
-                leftController.tabController.select(index: leftController.settingsIndex)
+                leftController.showSettingsPanel()
             case let .story(peerId):
-                leftController.tabController.select(index: leftController.chatIndex)
+                leftController.showChatList()
                 StoryModalController.ShowStories(context: context, isHidden: false, initialId: StoryInitialIndex(peerId: peerId, id: nil, messageId: nil, takeControl: nil), singlePeer: true)
             }
             self.launchAction = nil
         } else {
-            leftController.tabController.select(index: leftController.chatIndex)
+            leftController.showChatList()
         }
         Queue.mainQueue().justDispatch { [weak self] in
             self?.leftController.prepareControllers()

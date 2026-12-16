@@ -1823,7 +1823,7 @@ func execute(inapp:inAppLink, window: Window? = nil, isExternal: Bool = false, a
         case .search:
             let mainController = context.bindings.mainViewController
             mainController.showPreferences()
-            if let accountController = mainController.tabController.tab(at: mainController.settingsIndex).controller as? AccountViewController {
+            if let accountController = Optional(mainController.settings) {
                 accountController.focusOnSearch = true
                 if accountController.isLoaded() {
                     _ = (accountController.ready.get() |> filter { $0 } |> take(1) |> deliverOnMainQueue).start(next: { [weak accountController] _ in

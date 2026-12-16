@@ -430,6 +430,9 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
         super.viewDidResized(size)
         self.genericView.updateLayout(size: bounds.size, transition: .immediate)
         tabController.view.frame = bounds
+        if isSettingsShown {
+            settings.view.frame = bounds
+        }
         self.navigation.frame = bounds
         self.contacts.frame = bounds
         updateController.updateLayout(context.layout, parentSize: size, isChatList: true)
@@ -533,8 +536,15 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
             }
         }))
                 
-        for tab in tabOrder {
+        for tab in tabOrder where tab != .settings {
             tabController.add(tab: makeTab(tab))
+        }
+        updateTabBarVisibility()
+        settings.backAction = { [weak self] in
+            self?.showChatList()
+        }
+        hgOpenSettings = { [weak self] in
+            self?.showPreferences()
         }
         tabController.allowsTabReordering = true
         tabController.didReorderTabs = { [weak self] in
@@ -553,9 +563,9 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
             guard let `self` = self else {
                 return
             }
-            self.tabController.hideTabView(state == .minimisize)
+            self.updateTabBarVisibility()
             if state == .minimisize {
-                self.tabController.select(index: self.chatIndex)
+                self.showChatList()
             }
             self.updateController.updateLayout(state, parentSize: self.frame.size, isChatList: true)
             self.layoutConnectingStatusView()
@@ -624,6 +634,44 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
             tabController.insert(tab: makeTab(tab), at: visibleIndex)
             updateTabAccessibility()
         }
+        updateTabBarVisibility()
+    }
+
+    private func updateTabBarVisibility() {
+        tabController.hideTabView(context.layout == .minimisize || tabController.count <= 1)
+        updateChatListBottomOverlays()
+    }
+
+    private(set) var isSettingsShown: Bool = false
+
+    func showSettingsPanel() {
+        guard !isSettingsShown else {
+            return
+        }
+        isSettingsShown = true
+        settings.loadViewIfNeeded(bounds)
+        settings.view.frame = bounds
+        settings.viewWillAppear(false)
+        genericView.addContentView(settings.view)
+        tabController.view.isHidden = true
+        settings.viewDidAppear(false)
+        checkSettingsTarget(settings)
+        updateChatListBottomOverlays()
+    }
+
+    func hideSettingsPanel(applyTransition: Bool = true) {
+        guard isSettingsShown else {
+            return
+        }
+        isSettingsShown = false
+        settings.viewWillDisappear(false)
+        settings.view.removeFromSuperview()
+        settings.viewDidDisappear(false)
+        tabController.view.isHidden = false
+        if applyTransition {
+            checkSettingsTarget(tabController.current ?? navigation)
+        }
+        updateChatListBottomOverlays()
     }
 
     override var removeAfterDisapper: Bool {
@@ -738,7 +786,7 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
         case .none:
             items.append(ContextMenuItem(strings().fastSettingsSetPasscode, handler: { [weak self] in
                 guard let `self` = self else {return}
-                self.tabController.select(index: self.settingsIndex)
+                self.showSettingsPanel()
                 self.context.bindings.rootNavigation().push(PasscodeSettingsViewController(self.context))
             }, itemImage: MenuAnimation.menu_lock.value))
         default:
@@ -838,7 +886,7 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
 
     override func navigationWillChangeController() {
         super.navigationWillChangeController()
-        guard tabController.current === settings, settingsReturnController != nil else { return }
+        guard isSettingsShown, settingsReturnController != nil else { return }
         let navigation = context.bindings.rootNavigation()
         guard navigation.controller === settingsReturnController else {
             var entryIsInStack = false
@@ -857,17 +905,22 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
         settingsEntryController = nil
         settingsReturnController = nil
         settingsReturnSidebar = nil
+        hideSettingsPanel(applyTransition: false)
         previousTabController = tabController.tab(at: index).controller
         tabController.select(index: index)
     }
     
     func checkSettings(_ index:Int) {
-        let isSettings = tabController.tab(at: index).controller is AccountViewController
+        checkSettingsTarget(tabController.tab(at: index).controller)
+    }
+
+    private func checkSettingsTarget(_ target: ViewController) {
+        let isSettings = target === settings
         
         let navigation = context.bindings.rootNavigation()
         
         if let controller = navigation.controller as? InputDataController, controller.identifier == "wallet-create" {
-            self.previousTabController = tabController.tab(at: index).controller
+            self.previousTabController = target
             quickController?.popover?.hide()
         } else {
             if previousTabController === settings || isSettings {
@@ -895,7 +948,7 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
                     })
                 }
             }
-            self.previousTabController = tabController.tab(at: index).controller
+            self.previousTabController = target
             quickController?.popover?.hide()
         }
     }
@@ -912,11 +965,11 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
         if context.layout == .single {
             context.bindings.rootNavigation().close()
         }
+        if isSettingsShown {
+            showChatList()
+        }
         if let current = tabController.current {
-            if current is AccountViewController {
-                tabController.select(index: chatIndex)
-            }
-            tabController.current?.focusSearch(animated: animated, text: text)
+            current.focusSearch(animated: animated, text: text)
         }
     }
     
@@ -1018,10 +1071,6 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
         return tabController.index(of: navigation) ?? 0
     }
 
-    var settingsIndex: Int {
-        return tabController.index(of: settings) ?? 0
-    }
-
     func openChat(_ index: Int, force: Bool = false) {
         if self.tabController.current == navigation {
             let controller = navigation.controller
@@ -1038,7 +1087,7 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
             if self.context.layout == .single {
                 self.navigationController?.close()
             }
-            self.tabController.select(index:settingsIndex)
+            self.showSettingsPanel()
         }
     }
 
@@ -1049,6 +1098,7 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
                 if self.context.layout == .single {
                     self.navigationController?.close()
                 }
+                self.hideSettingsPanel()
                 self.tabController.select(index: index)
             }
         }
@@ -1059,7 +1109,8 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
     }
     
     func showChatList() {
-       self.tabController.select(index: self.chatIndex)
+        self.hideSettingsPanel()
+        self.tabController.select(index: self.chatIndex)
     }
     
     override var responderPriority: HandlerPriority {
@@ -1068,7 +1119,7 @@ class MainViewController: TelegramGenericViewController<MainController_View> {
     
     func isCanMinimisize() -> Bool{
         let current = self.tabController.current
-        return current == navigation
+        return current == navigation && !isSettingsShown
     }
     
     override func updateFrame(_ frame: NSRect, transition: ContainedViewLayoutTransition) {

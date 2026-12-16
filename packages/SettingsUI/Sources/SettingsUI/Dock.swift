@@ -1,4 +1,5 @@
 import AppKit
+import SGSettings
 
 public final class Dock {
     private static let iconQueue = DispatchQueue(label: "org.telegram.custom-app-icon", qos: .utility)
@@ -13,6 +14,10 @@ public final class Dock {
             return nil
         }
         return NSImage(named: isDarkTheme ? "DockIconNight" : "DockIconDawn")
+    }
+
+    public static func applyHelppogramIcon() {
+        setThemeAppIcon(dark: SGSettings.shared.appIcon == .dark)
     }
 
     public static func setThemeAppIcon(dark: Bool) {

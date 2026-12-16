@@ -38,6 +38,8 @@ public final class SGSettings {
         case localSearchFallback
         case showSessionApiId
         case messageFilterKeywords
+        case storiesEnabled
+        case appIcon
 
         public var storageKey: String {
             return "sg_" + self.rawValue
@@ -53,6 +55,11 @@ public final class SGSettings {
         case none
         case medium
         case maximum
+    }
+
+    public enum AppIcon: String, CaseIterable {
+        case light
+        case dark
     }
 
     public enum DoubleClickAction: String, CaseIterable {
@@ -94,6 +101,8 @@ public final class SGSettings {
         Key.localSearchFallback.storageKey: true,
         Key.showSessionApiId.storageKey: true,
         Key.messageFilterKeywords.storageKey: [String](),
+        Key.storiesEnabled.storageKey: false,
+        Key.appIcon.storageKey: AppIcon.light.rawValue,
     ]
 
     private let defaults: UserDefaults
@@ -167,9 +176,18 @@ public final class SGSettings {
         set { self.setBool(.showCreationDate, newValue) }
     }
 
+    public var storiesEnabled: Bool {
+        get { return self.bool(.storiesEnabled) }
+        set { self.setBool(.storiesEnabled, newValue) }
+    }
+
     public var hideStories: Bool {
-        get { return true }
-        set { self.setBool(.hideStories, newValue) }
+        return !self.storiesEnabled
+    }
+
+    public var appIcon: AppIcon {
+        get { return AppIcon(rawValue: self.string(.appIcon)) ?? .light }
+        set { self.setString(.appIcon, newValue.rawValue) }
     }
 
     public var warnOnStoriesOpen: Bool {

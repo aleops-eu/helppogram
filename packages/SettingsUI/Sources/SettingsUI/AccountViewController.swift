@@ -138,6 +138,28 @@ private final class AnyUpdateStateEquatable  : Equatable {
 }
 
 
+private let helppogramSettingsIcon: CGImage? = {
+    guard let source = NSImage(named: "DockIconDawn") else {
+        return nil
+    }
+    let points: CGFloat = 24
+    let pixels = Int(points * System.backingScale)
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else {
+        return nil
+    }
+    rep.size = NSMakeSize(points, points)
+    guard let context = NSGraphicsContext(bitmapImageRep: rep) else {
+        return nil
+    }
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = context
+    context.imageInterpolation = .high
+    let k = points / 870
+    source.draw(in: NSMakeRect(-77 * k, -67 * k, 1024 * k, 1024 * k), from: .zero, operation: .sourceOver, fraction: 1)
+    NSGraphicsContext.restoreGraphicsState()
+    return rep.cgImage
+}()
+
 private enum AccountInfoEntry<Context: AccountContextProtocol> : TableItemListNodeEntry {
     case info(index:Int, viewType: GeneralViewType, PeerEquatable, EngineStorySubscriptions.Item?)
     case setStatus(index:Int, viewType: GeneralViewType, PeerEquatable)
@@ -372,7 +394,7 @@ private enum AccountInfoEntry<Context: AccountContextProtocol> : TableItemListNo
                 arguments.presentController(GeneralSettingsViewController(arguments.context), true)
             }, inset:NSEdgeInsets(left: 12, right: 12), customTheme: .initialize(theme, background: .clear))
         case let .swiftgram(_, viewType):
-            return GeneralInteractedRowItem(initialSize, stableId: stableId, name: sgLocalized("Settings.Title"), icon: theme.icons.settingsGeneral, activeIcon: theme.icons.settingsGeneralActive, type: .next, viewType: viewType, action: {
+            return GeneralInteractedRowItem(initialSize, stableId: stableId, name: sgLocalized("Settings.Title"), icon: helppogramSettingsIcon ?? theme.icons.settingsGeneral, activeIcon: helppogramSettingsIcon ?? theme.icons.settingsGeneralActive, type: .next, viewType: viewType, action: {
                 arguments.presentController(SwiftgramSettingsController(context: arguments.context), true)
             }, inset:NSEdgeInsets(left: 12, right: 12), customTheme: .initialize(theme, background: .clear))
         case let .stories(_, viewType):
@@ -753,6 +775,15 @@ public final class AccountControllerView : Control {
     fileprivate let tableView: TableView
     fileprivate let edit = TextButton()
     fileprivate let qrCode = ImageButton()
+    fileprivate let back = ImageButton()
+    fileprivate var hasBack: Bool = false {
+        didSet {
+            if oldValue != hasBack {
+                back.isHidden = !hasBack
+                needsLayout = true
+            }
+        }
+    }
     private let statusContainer: View
     fileprivate var hasSidebar: Bool = false {
         didSet {
@@ -778,6 +809,11 @@ public final class AccountControllerView : Control {
 
         statusContainer.addSubview(edit)
         statusContainer.addSubview(textView)
+        statusContainer.addSubview(back)
+        back.isHidden = true
+        back.scaleOnClick = true
+        back.autohighlight = false
+        back.setAccessibilityLabel(strings().voiceOverCommonBack)
         edit.scaleOnClick = true
         qrCode.scaleOnClick = true
         qrCode.setAccessibilityLabel(strings().voiceOverCommonQRCode)
@@ -792,6 +828,8 @@ public final class AccountControllerView : Control {
         edit.scaleOnClick = true
         qrCode.set(image: (theme as! TelegramPresentationTheme).icons.wallet_qr, for: .Normal)
         qrCode.sizeToFit(.zero, NSMakeSize(30, 30), thatFit: true)
+        back.set(image: (theme as! TelegramPresentationTheme).icons.chatNavigationBack, for: .Normal)
+        back.sizeToFit(.zero, NSMakeSize(30, 30), thatFit: true)
         self.backgroundColor = .clear
 
         let layout = TextViewLayout(.initialize(string: strings().accountViewControllerTitle, color: theme.colors.text, font: .medium(.title)), maximumNumberOfLines: 1)
@@ -807,10 +845,11 @@ public final class AccountControllerView : Control {
         edit.sizeToFit(NSMakeSize(10, 14))
         edit.setFrameOrigin(NSMakePoint(statusContainer.frame.width - edit.frame.width - 10, statusContainer.frame.height - edit.frame.height))
         textView.centerX(y: 14)
+        back.setFrameOrigin(NSMakePoint(hasSidebar ? 10 : Window.controlsInset, floor((statusContainer.frame.height - back.frame.height) / 2)))
 
         if hasSidebar {
             searchView.frame = NSMakeRect(0, statusContainer.frame.maxY, frame.width, 50)
-            qrCode.setFrameOrigin(NSMakePoint(10, floor(edit.frame.midY - qrCode.frame.height / 2)))
+            qrCode.setFrameOrigin(NSMakePoint(hasBack ? back.frame.maxX + 6 : 10, floor(edit.frame.midY - qrCode.frame.height / 2)))
         } else {
             searchView.frame = NSMakeRect(qrCode.frame.width + 10, statusContainer.frame.maxY, frame.width - qrCode.frame.width - 10, 50)
             qrCode.setFrameOrigin(NSMakePoint(10, floor(searchView.frame.midY - qrCode.frame.height / 2)))
@@ -1001,6 +1040,10 @@ open class AccountViewController<Context: AccountContextProtocol> : TelegramGene
             self?.searchState.set(state)
         })
         
+        genericView.hasBack = backAction != nil
+        genericView.back.set(handler: { [weak self] _ in
+            self?.backAction?()
+        }, for: .Click)
         genericView.qrCode.set(handler: { [weak self] control in
             guard let self else { return }
             let analyticsContext = Analytics.shared.captureContext(engine: context.engine, peerId: context.peerId, inherited: self.analyticsContext)
@@ -1373,6 +1416,14 @@ open class AccountViewController<Context: AccountContextProtocol> : TelegramGene
     }
     
     public var focusOnSearch: Bool = false
+
+    public var backAction: (() -> Void)? {
+        didSet {
+            if isLoaded() {
+                genericView.hasBack = backAction != nil
+            }
+        }
+    }
 
     open override var wantsContainerGlass: Bool {
         return false

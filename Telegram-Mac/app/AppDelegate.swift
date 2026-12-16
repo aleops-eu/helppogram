@@ -512,7 +512,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                 }
                 
                 telegramUpdateTheme(updateTheme(with: themeSettings), window: window, animated: false)
-                Dock.setThemeAppIcon(dark: theme.colors.isDark)
+                Dock.applyHelppogramIcon()
 
                 self.window.makeKeyAndOrderFront(self)
                 NSApp.activate(ignoringOtherApps: true)
@@ -664,7 +664,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                 }
                             
                 telegramUpdateTheme(updateTheme(with: themeSettings), window: window, animated: false)
-                Dock.setThemeAppIcon(dark: theme.colors.isDark)
+                Dock.applyHelppogramIcon()
 
                 
                 let basicTheme = Atomic<ThemePaletteSettings?>(value: themeSettings.withUpdatedPalette(theme.colors))
@@ -690,7 +690,6 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                 
                 _ = signal.start(next: { updated in
                     if let (theme, animated) = updated {
-                        Dock.setThemeAppIcon(dark: theme.colors.isDark)
                         if self.contextValue == nil {
                             telegramUpdateTheme(theme, window: window, animated: animated)
                         } else {
