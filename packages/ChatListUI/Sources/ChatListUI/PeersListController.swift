@@ -1305,7 +1305,10 @@ public class PeerListContainerView : Control {
                 statusContainer.addSubview(current)
             }
             let base = theme.icons.tab_settings.highlight(color: theme.colors.accent)
-            let icon = generateImage(NSMakeSize(20, 20), contextGenerator: { size, ctx in
+            let baseSize = base.backingSize
+            let factor = 26 / max(baseSize.width, baseSize.height, 1)
+            let iconSize = NSMakeSize(round(baseSize.width * factor), round(baseSize.height * factor))
+            let icon = generateImage(iconSize, contextGenerator: { size, ctx in
                 ctx.clear(size.bounds)
                 ctx.draw(base, in: size.bounds)
             }) ?? base
@@ -1802,7 +1805,7 @@ public class PeerListContainerView : Control {
             storiesShift = 0
         }
         let titlePlusStoryMinX = arguments.navigationBarLeftPosition() + 8 - storiesShift
-        let titlePlusStoryMaxX = controlPoint.x - 4
+        let titlePlusStoryMaxX = controlPoint.x - 4 + (settingsButton != nil && proxy == nil ? componentSize.width : 0)
         titleView.displaysStatus = storiesItem == nil || titlePlusStoryMinX + 59 + titleView.size(displayingStatus: true).width <= titlePlusStoryMaxX
 
         let titlePlusStorySize = titleView.size.width + (59)
@@ -1821,7 +1824,7 @@ public class PeerListContainerView : Control {
         var titleX: CGFloat = titleXEnd
         var storyX: CGFloat = storyXEnd
 
-        if let stories = self.storiesItem {
+        if let stories = self.storiesItem, stories.itemsCount > 0 {
             titleX = titleXEnd - (titleXEnd - titleXStart) * (1 - stories.progress)
             storyX = storyXEnd + (storyXStart - storyXEnd) * (1 - stories.progress)
         }
