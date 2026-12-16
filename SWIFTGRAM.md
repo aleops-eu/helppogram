@@ -66,4 +66,4 @@ arm64 only, symbols stripped. Removed or disabled on top of `swiftgram-13.2`:
 
 - `upstream-sync` runs daily. When TelegramMessenger/telegram-macos has a newer `Merge branch 'release' (X.Y.Z)` than `helppogram/upstream-version`, it checks that the pinned Telegram-iOS core is public, merges upstream into `main`, checks that `scripts/helppogram-core.patch` still applies, bumps `helppogram/upstream-version` and calls `release`. A conflict or a non-public core opens an issue instead.
 - `release` builds on `macos-26` with Xcode 26.3 (override the runner with the `HG_RUNNER` repository variable), signs with Developer ID, notarizes, and publishes `Helppogram-X.Y.Z.dmg` as release `vX.Y.Z-hg.N`. Run it by hand with `publish` off to get an unsigned build artifact.
-- Secrets: `TG_API_ID`, `TG_API_HASH`, `DEVELOPER_ID_P12_BASE64`, `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`.
+- Secrets: `TG_API_ID`, `TG_API_HASH`, `MACOS_CERT_P12` (base64 of a Developer ID .p12; add `MACOS_CERT_P12_PASSWORD` if it has a password), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`.
