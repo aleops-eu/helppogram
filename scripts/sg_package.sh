@@ -33,6 +33,10 @@ ditto "$SRC" "$OUT"
 rm -rf "$OUT/Contents/PlugIns" "$OUT/Contents/Frameworks/Sparkle.framework" "$OUT/Contents/Resources/WalletUI_WalletUI.bundle"
 
 /usr/libexec/PlistBuddy -c "Set :CFBundleName Helppogram" "$OUT/Contents/Info.plist"
+if [ -n "${HG_BUILD:-}" ]; then
+    /usr/libexec/PlistBuddy -c "Delete :HGBuild" "$OUT/Contents/Info.plist" 2>/dev/null || true
+    /usr/libexec/PlistBuddy -c "Add :HGBuild integer $HG_BUILD" "$OUT/Contents/Info.plist"
+fi
 /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Helppogram" "$OUT/Contents/Info.plist" 2>/dev/null || \
     /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string Helppogram" "$OUT/Contents/Info.plist"
 

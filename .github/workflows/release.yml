@@ -143,6 +143,7 @@ jobs:
           DERIVED: ${{ runner.temp }}/dd
           OUT: ${{ runner.temp }}/out/Helppogram.app
           NOTARY_PROFILE: hg-notary
+          HG_BUILD: ${{ github.run_number }}
         run: |
           mkdir -p "$(dirname "$OUT")"
           bash scripts/sg_package.sh

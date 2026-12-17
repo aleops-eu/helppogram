@@ -513,6 +513,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                 
                 telegramUpdateTheme(updateTheme(with: themeSettings), window: window, animated: false)
                 Dock.applyHelppogramIcon()
+                HelppogramUpdates.start(window: window)
 
                 self.window.makeKeyAndOrderFront(self)
                 NSApp.activate(ignoringOtherApps: true)
@@ -665,6 +666,7 @@ class AppDelegate: NSResponder, NSApplicationDelegate, NSUserNotificationCenterD
                             
                 telegramUpdateTheme(updateTheme(with: themeSettings), window: window, animated: false)
                 Dock.applyHelppogramIcon()
+                HelppogramUpdates.start(window: window)
 
                 
                 let basicTheme = Atomic<ThemePaletteSettings?>(value: themeSettings.withUpdatedPalette(theme.colors))
